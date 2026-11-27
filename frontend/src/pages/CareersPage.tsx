@@ -486,7 +486,7 @@ export const CareersPage: React.FC<Props> = ({
               >
                 {LOCATIONS.map((loc) => (
                   <option key={loc} value={loc}>
-                    {loc === 'All Locations' ? '📍 All Locations' : loc}
+                    {loc}
                   </option>
                 ))}
               </select>

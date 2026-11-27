@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api.js';
-import { MapPin, Check, Heart, Sparkles } from 'lucide-react';
+import { MapPin, Check, Heart, X, ExternalLink, Copy } from 'lucide-react';
 import {
   KindlyRateLogo,
   GoogleLogo,
@@ -296,18 +296,18 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
-            background: '#fef3c7',
-            color: '#92400e',
+            background: '#fff7ed',
+            border: '1px solid #fed7aa',
+            color: '#9a3412',
             fontSize: '11px',
-            fontWeight: 800,
+            fontWeight: 700,
             padding: '3px 10px',
             borderRadius: '20px',
             marginBottom: '6px',
             letterSpacing: '0.3px',
           }}
         >
-          <span>✨</span>
-          <span>THANK YOU FOR VISITING!</span>
+          <span>THANK YOU FOR VISITING</span>
         </div>
 
         <h1
@@ -382,8 +382,8 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
                   <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>
                     How was your experience?
                   </div>
-                  <div style={{ fontSize: '11px', color: allFives ? '#15803d' : '#ea580c', fontWeight: 600 }}>
-                    {allFives ? '⭐⭐⭐⭐⭐ 5.0 · Outstanding' : 'Tap stars to customize rating'}
+                  <div style={{ fontSize: '11px', color: allFives ? '#15803d' : '#c2410c', fontWeight: 600 }}>
+                    {allFives ? '5.0 / 5 · Rated Excellent' : 'Tap stars to customize rating'}
                   </div>
                 </div>
 
@@ -393,16 +393,20 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
                   style={{
                     background: allFives ? '#dcfce7' : '#fff7ed',
                     border: allFives ? '1px solid #86efac' : '1px solid #fdba74',
-                    color: allFives ? '#15803d' : '#ea580c',
+                    color: allFives ? '#15803d' : '#c2410c',
                     fontSize: '11px',
                     fontWeight: 700,
-                    padding: '3px 9px',
+                    padding: '4px 10px',
                     borderRadius: '16px',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
                   }}
                 >
-                  {allFives ? '✓ All 5★' : '⚡ Rate All 5★'}
+                  {allFives && <Check size={12} />}
+                  <span>{allFives ? 'All 5 Stars' : 'Rate All 5 Stars'}</span>
                 </button>
               </div>
 
@@ -461,12 +465,12 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
               </div>
             </div>
 
-            {/* 💡 COMPACT HORIZONTAL QUICK MENTIONS */}
+            {/* QUICK MENTIONS */}
             {suggestions.length > 0 && (
               <div style={{ marginBottom: '10px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
                   <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b' }}>
-                    💡 Tap what you liked (Optional):
+                    Tap what stood out (Optional):
                   </span>
                   {selectedDishes.length > 0 && (
                     <span style={{ fontSize: '10.5px', color: '#ea580c', fontWeight: 700 }}>
@@ -526,13 +530,16 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
                           fontSize: '11.5px',
                           fontWeight: 700,
                           background: '#fff7ed',
-                          border: '1.5px solid #ea580c',
-                          color: '#ea580c',
+                          border: '1.5px solid #c2410c',
+                          color: '#c2410c',
                           cursor: 'pointer',
                           flexShrink: 0,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
                         }}
                       >
-                        ✓ {customItem} ✕
+                        <Check size={12} /> {customItem} <X size={11} />
                       </button>
                     ))}
 
@@ -598,15 +605,17 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
                           setShowAddDish(false);
                           setCustomDish('');
                         }}
+                        aria-label="Cancel custom tag"
                         style={{
                           background: 'none',
                           border: 'none',
                           color: '#94a3b8',
                           cursor: 'pointer',
-                          fontSize: '12px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
                         }}
                       >
-                        ✕
+                        <X size={14} />
                       </button>
                     </div>
                   )}
@@ -614,18 +623,18 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
               </div>
             )}
 
-            {/* 💬 COMPACT 1-LINE COMPLIMENT INPUT */}
+            {/* COMPACT 1-LINE COMPLIMENT INPUT */}
             <div style={{ marginBottom: '12px' }}>
               <input
                 type="text"
-                placeholder="💬 Compliment or shoutout for staff? (Optional)"
+                placeholder="Quick compliment or staff shoutout? (Optional)"
                 value={customerComment}
                 onChange={(e) => setCustomerComment(e.target.value)}
                 maxLength={300}
                 style={{
                   width: '100%',
                   padding: '9px 12px',
-                  fontSize: '12.5px',
+                  fontSize: '13px',
                   borderRadius: '10px',
                   border: '1px solid #cbd5e1',
                   background: '#ffffff',
@@ -636,7 +645,7 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
               />
             </div>
 
-            {/* 🚀 PRIMARY CTA: GENERATE DRAFT IN 1 TAP */}
+            {/* PRIMARY CTA: PREPARE REVIEW DRAFT */}
             <button
               type="button"
               onClick={handleGenerateReview}
@@ -644,12 +653,12 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
               className="btn btn-primary btn-block"
               style={{
                 fontSize: '15px',
-                fontWeight: 800,
+                fontWeight: 700,
                 padding: '13px 18px',
                 borderRadius: '12px',
-                background: 'linear-gradient(90deg, #ea580c 0%, #c2410c 100%)',
-                borderColor: '#9a3412',
-                boxShadow: '0 4px 14px rgba(194, 65, 12, 0.3)',
+                background: 'var(--primary)',
+                borderColor: 'var(--primary-hover)',
+                boxShadow: '0 4px 14px rgba(194, 65, 12, 0.28)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -661,21 +670,20 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
               {submitting ? (
                 <>
                   <span className="spinner"></span>
-                  <span>Writing Your Review Draft...</span>
+                  <span>Preparing Your Draft...</span>
                 </>
               ) : (
                 <>
-                  <SparklesIcon size={16} color="white" />
-                  <span>Generate 5-Star Review with AI ✨</span>
+                  <span>Continue to Post Review</span>
                 </>
               )}
             </button>
 
             <div style={{ textAlign: 'center', marginTop: '6px', fontSize: '11px', color: '#94a3b8' }}>
-              ⚡ Ready in 3 seconds · You can edit text before posting
+              Ready in 3 seconds · Editable before posting
             </div>
 
-            {/* 🔗 DIRECT GOOGLE REVIEW LINK */}
+            {/* DIRECT GOOGLE REVIEW LINK */}
             <div style={{ textAlign: 'center', marginTop: '10px' }}>
               <button
                 type="button"
@@ -694,7 +702,8 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
                 }}
               >
                 <GoogleLogo size={12} />
-                <span>Or write in your own words on Google Maps ↗</span>
+                <span>Or write directly on Google Maps</span>
+                <ExternalLink size={11} />
               </button>
             </div>
 
@@ -877,11 +886,11 @@ export const CustomerReviewFlow: React.FC<Props> = ({ slug }) => {
               }}
             >
               <GoogleLogo size={18} />
-              <span>{copied ? '✓ Copied! Opening Google Maps...' : '📋 Copy Review & Open Google Maps ↗'}</span>
+              <span>{copied ? 'Copied — Opening Google Maps...' : 'Copy Review & Open Google Maps'}</span>
             </button>
 
             <div style={{ textAlign: 'center', fontSize: '11.5px', color: '#64748b', marginTop: '6px' }}>
-              ✨ Copies automatically · Just tap <b>Paste</b> on Google Maps!
+              Copied automatically — tap <b>Paste</b> when Google Maps opens.
             </div>
 
             {/* Secondary Controls */}

@@ -1,29 +1,30 @@
 :root {
-  --primary: #ea580c;
-  --primary-hover: #c2410c;
+  --primary: #c2410c;
+  --primary-hover: #9a3412;
   --primary-container: #ffedd5;
   --primary-light: #fff7ed;
   --on-primary: #ffffff;
 
-  --background: #f9fafb;
+  --background: #fafaf9;
+  --bg-canvas: #fafaf9;
   --surface: #ffffff;
-  --surface-container: #f3f4f6;
-  --surface-container-high: #e5e7eb;
-  --surface-container-highest: #d1d5db;
+  --surface-container: #f5f5f4;
+  --surface-container-high: #e7e5e4;
+  --surface-container-highest: #d6d3d1;
 
-  --text: #111827;
-  --text-muted: #4b5563;
-  --text-subtle: #6b7280;
-  --border: #e5e7eb;
-  --border-light: #f3f4f6;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+  --border: #e2e8f0;
+  --border-light: #f1f5f9;
 
-  --star-active: #f59e0b;
-  --star-empty: #d1d5db;
-  --success: #16a34a;
+  --star-active: #d97706;
+  --star-empty: #cbd5e1;
+  --success: #15803d;
   --success-bg: #dcfce7;
   --error: #dc2626;
   --error-bg: #fee2e2;
-  --warning: #d97706;
+  --warning: #b45309;
   --warning-bg: #fef3c7;
 
   --font-serif: 'Newsreader', Georgia, serif;
@@ -35,9 +36,9 @@
   --radius-xl: 18px;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 12px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.08), 0 4px 8px -4px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.08), 0 4px 8px -4px rgba(15, 23, 42, 0.04);
 }
 
 * {
@@ -1748,3 +1749,128 @@ html, body {
     height: 180px !important;
   }
 }
+
+/* ====================================================================
+   EDITORIAL LANDING PAGE & INTERACTIVE DEMO LAYOUT
+   ==================================================================== */
+.hero-split-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.landing-section-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.desktop-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mobile-menu-btn {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .hero-split-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .desktop-nav-links {
+    display: none !important;
+  }
+  .mobile-menu-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-section-wrap {
+    padding: 0 16px;
+  }
+  .mobile-hero-center {
+    text-align: left !important;
+  }
+  .comparison-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Mobile Slide-Down Drawer for Public Website */
+.public-mobile-drawer {
+  position: fixed;
+  top: 65px;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+  padding: 16px;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.public-mobile-drawer a,
+.public-mobile-drawer button.drawer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.public-mobile-drawer a:hover,
+.public-mobile-drawer button.drawer-link:hover {
+  background: var(--surface-container);
+}
+
+/* Sticky Mobile Quick Action Bar on Public Landing */
+.mobile-sticky-cta {
+  display: none;
+}
+@media (max-width: 768px) {
+  .mobile-sticky-cta {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 80;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+  }
+}
+

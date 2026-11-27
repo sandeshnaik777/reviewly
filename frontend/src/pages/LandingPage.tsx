@@ -1,44 +1,33 @@
 import React, { useState, useEffect } from 'react';
 import {
   KindlyRateBrand,
-  KindlyRateLogo,
   GoogleLogo,
-  WhatsAppLogo,
   StarIcon,
-  SparklesIcon,
-  TrendingUpIcon,
-  ShieldIcon,
-  ZapIcon,
 } from '../components/Logos.js';
 import { LegalModals, LegalModalType } from '../components/LegalModals.js';
+import type { SolutionSlug } from './SolutionPage.js';
+import type { SeoToolMode } from './SeoToolsPage.js';
 import {
   ShieldCheck,
   Lock,
   CreditCard,
-  Award,
-  TrendingUp,
-  Zap,
   Check,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  Sparkles,
-  BookOpen,
-  HelpCircle,
+  ChevronDown,
+  Menu,
+  X,
+  ArrowRight,
   Store,
   Utensils,
-  ShoppingBag,
   Scissors,
   Stethoscope,
-  GraduationCap,
-  Ticket,
-  Briefcase,
+  ShoppingBag,
   Globe,
-  Building2,
-  Gift,
-  LogIn,
-  Key,
-  Users,
+  QrCode,
+  MessageSquare,
+  ClipboardList,
+  BookOpen,
+  ExternalLink,
+  Smartphone,
 } from 'lucide-react';
 import { GoogleAuthButton } from '../components/GoogleAuthButton.js';
 
@@ -47,12 +36,106 @@ interface Props {
   onNavigateLogin: () => void;
   onNavigateBlog?: (slug?: string) => void;
   onNavigateCareers?: () => void;
+  onNavigateSolution?: (slug: SolutionSlug) => void;
+  onNavigateSeoTool?: (mode: SeoToolMode) => void;
   initialSection?: string;
 }
 
-export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogin, onNavigateBlog, onNavigateCareers, initialSection }) => {
+type IndustryKey = 'restaurants' | 'clinics' | 'salons' | 'retail';
+
+const INDUSTRY_TABS: Record<
+  IndustryKey,
+  {
+    label: string;
+    slug: SolutionSlug;
+    headline: string;
+    summary: string;
+    placement: string;
+    tags: string[];
+    sampleReview: string;
+    statLabel: string;
+    statValue: string;
+  }
+> = {
+  restaurants: {
+    label: 'Restaurants & Cafes',
+    slug: '/google-reviews-for-restaurants',
+    headline: 'Turn post-meal satisfaction into daily Maps growth',
+    summary:
+      'Place compact QR table tents or check-folder inserts right when diners finish dessert. Steady dine-in reviews also offset occasional third-party delivery delays.',
+    placement: 'Bill folders, condiment caddies & billing counters',
+    tags: ['Wood-Fired Pizza', 'Friendly Server', 'Cozy Ambiance', 'Quick Service'],
+    sampleReview:
+      '"Stopped by for weekend dinner and loved the wood-fired sourdough pizza and outdoor seating. Service was attentive without being intrusive."',
+    statLabel: '320+ hospitality outlets active',
+    statValue: '34% table scan rate',
+  },
+  clinics: {
+    label: 'Clinics & Dental',
+    slug: '/google-reviews-for-clinics',
+    headline: 'Build patient trust ethically at reception checkout',
+    summary:
+      'Patients check Google ratings before choosing a dentist or specialist. Collect feedback on cleanliness, punctuality, and doctor clarity without asking for medical details.',
+    placement: 'Reception check-out desk & pharmacy counter',
+    tags: ['Caring Doctor', 'Hygienic Clinic', 'Minimal Wait', 'Clear Pricing'],
+    sampleReview:
+      '"Booked an appointment after reading local reviews. Very clean clinic, punctual slot with zero wait time, and the doctor explained everything patiently."',
+    statLabel: '190+ medical & dental clinics',
+    statValue: '4.8★ average clinic score',
+  },
+  salons: {
+    label: 'Salons & Spas',
+    slug: '/google-reviews-for-salons',
+    headline: 'Capture excitement right in front of the styling mirror',
+    summary:
+      'Clients are happiest the moment they see their finished haircut, balayage, or facial. Give each senior stylist their own stand and track reviews per chair.',
+    placement: 'Mirror styling stations & main reception desk',
+    tags: ['Expert Stylist', 'Keratin Treatment', 'Clean Studio', 'Relaxing Spa'],
+    sampleReview:
+      '"Got a keratin treatment and haircut done here. Super hygienic salon, my stylist listened closely to what I wanted, and pricing was transparent."',
+    statLabel: '185+ salons & wellness studios',
+    statValue: '+45% new client walk-ins',
+  },
+  retail: {
+    label: 'Retail & Showrooms',
+    slug: '/google-reviews-for-retail',
+    headline: 'Convert the 30-second payment pause at checkout',
+    summary:
+      'Shoppers stand idle for half a minute while items are bagged and UPI payments clear. A crisp NFC + QR counter plaque turns everyday billing into lasting local search rank.',
+    placement: 'Beside UPI terminal & billing counter register',
+    tags: ['Genuine Stock', 'Fair Pricing', 'Fast Billing', 'Helpful Staff'],
+    sampleReview:
+      '"Picked up a laptop SSD upgrade with GST bill. Authentic stock, honest pricing, and quick billing right at the counter."',
+    statLabel: '181+ retail & auto showrooms',
+    statValue: 'Rank #1–3 local pack lift',
+  },
+};
+
+export const LandingPage: React.FC<Props> = ({
+  onStartOnboarding,
+  onNavigateLogin,
+  onNavigateBlog,
+  onNavigateCareers,
+  onNavigateSolution,
+  onNavigateSeoTool,
+  initialSection,
+}) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [demoTab, setDemoTab] = useState<'flow' | 'stand'>('flow');
+  const [demoStars, setDemoStars] = useState<number>(5);
+  const [demoTags, setDemoTags] = useState<string[]>(['Fast Checkout', 'Helpful Staff']);
+  const [standColor, setStandColor] = useState<'terracotta' | 'charcoal' | 'slate'>('terracotta');
+  const [activeIndustry, setActiveIndustry] = useState<IndustryKey>('restaurants');
+
   const [isPaused, setIsPaused] = useState(false);
   const [isFast, setIsFast] = useState(false);
+  const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
+  const [landingPlanDurations, setLandingPlanDurations] = useState<Record<string, 1 | 3 | 6 | 12>>({
+    starter: 1,
+    growth: 1,
+    pro: 1,
+  });
+
   const [legalModal, setLegalModal] = useState<LegalModalType>(() => {
     if (typeof window !== 'undefined') {
       const p = window.location.pathname;
@@ -64,7 +147,7 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
     return null;
   });
 
-  // Dynamic live customer reviews counter (ticks up in real-time)
+  // Live customer reviews counter
   const [liveReviewsCount, setLiveReviewsCount] = useState<number>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('kindlyrate_live_reviews_ticker');
@@ -75,7 +158,6 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
     }
     return 1248580;
   });
-  const [tickerFlashed, setTickerFlashed] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -86,102 +168,107 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
         }
         return next;
       });
-      setTickerFlashed(true);
-      setTimeout(() => setTickerFlashed(false), 900);
-    }, 4200);
-
+    }, 4500);
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
     const hash = (typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '') || initialSection;
     const path = typeof window !== 'undefined' ? window.location.pathname.replace(/^\/+/, '') : '';
-    const target = hash || (['pricing', 'features', 'faq', 'reviews', 'testimonials', 'blog'].includes(path) ? path : null);
+    const target = hash || (['pricing', 'features', 'faq', 'testimonials', 'blog'].includes(path) ? path : null);
     if (target) {
       setTimeout(() => {
         const el = document.getElementById(target);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-        }
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
       }, 150);
     }
   }, [initialSection]);
-  const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
-  const [landingPlanDurations, setLandingPlanDurations] = useState<Record<string, 1 | 3 | 6 | 12>>({
-    starter: 1,
-    growth: 1,
-    pro: 1,
-  });
 
-  // 6 Verified Real Business Reviews & Owner Case Studies Across Industries
+  const scrollToSection = (id: string, pathUrl: string) => {
+    setMobileMenuOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    window.history.pushState({}, '', pathUrl);
+  };
+
+  const goSolution = (slug: SolutionSlug) => {
+    setMobileMenuOpen(false);
+    if (onNavigateSolution) {
+      onNavigateSolution(slug);
+    } else {
+      window.location.href = slug;
+    }
+  };
+
+  const goTool = (mode: SeoToolMode) => {
+    setMobileMenuOpen(false);
+    if (onNavigateSeoTool) {
+      onNavigateSeoTool(mode);
+    } else {
+      window.location.href = mode === 'checklist' ? '/google-business-profile-checklist' : '/google-review-link-generator';
+    }
+  };
+
+  const demoDraftText =
+    demoStars >= 4
+      ? `"Visited today and really appreciated the ${demoTags.join(' and ').toLowerCase() || 'attentive service'}. Everything was quick, transparent, and easy to navigate. Would gladly recommend to friends nearby."`
+      : '';
+
+  const standTheme =
+    standColor === 'terracotta'
+      ? { accent: '#c2410c', headerBg: '#fff7ed', border: '#fed7aa' }
+      : standColor === 'charcoal'
+      ? { accent: '#0f172a', headerBg: '#f8fafc', border: '#cbd5e1' }
+      : { accent: '#334155', headerBg: '#f1f5f9', border: '#cbd5e1' };
+
   const movingReviews = [
     {
-      badge: 'Rank #10 → #1 on Maps',
-      pillClass: 'stat-pill-primary',
-      title: '"Our bistro was ranked #10 in the city. Now we are officially #1 on Google Local Pack!"',
-      text: '"Before KindlyRate, when anyone searched woodfired pizza nearby, we were buried at Rank #10. In 90 days of smart QR stands, we gathered 380+ verified 5-star Google reviews praising our sourdough crust. Today, we hold the permanent #1 search spot across the entire suburb!"',
+      badge: 'Rank #10 to #1 on Maps',
+      title: '"In 90 days we gathered 380+ Google reviews and moved to the top 3 Map results."',
+      text: '"Before KindlyRate, when anyone searched woodfired pizza nearby we were buried at #10. Placing table stands at check presentation tripled our weekly review count without asking staff to nag diners."',
       initials: 'KD',
-      avatarBg: '#9a4018',
-      author: 'Chef Kabir Deshmukh',
-      business: 'Fire & Wood Artisanal Bistro',
-      highlight: 'Verified Merchant · 380+ Reviews Added',
+      avatarBg: '#c2410c',
+      author: 'Kabir Deshmukh',
+      business: 'Fire & Wood Bistro',
     },
     {
-      badge: 'Rating: 3.3 → 4.8 Stars',
-      pillClass: 'stat-pill-success',
-      title: '"We increased our clinic rating from a painful 3.3 to 4.8 stars in just 8 weeks."',
-      text: '"Previously only upset patients left online complaints while 95% of happy patients left quietly. The Reputation Shield caught critical feedback privately, while satisfied patients posted 140+ glowing reviews. Our Google score climbed from 3.3 ★ to 4.8 ★!"',
+      badge: 'Rating: 3.3 to 4.8 Stars',
+      title: '"Quiet happy patients finally started posting, lifting our clinic score to 4.8."',
+      text: '"Previously only frustrated patients took the effort to write reviews. Having a reception stand with simple tags helped regular patients leave honest reviews in 20 seconds."',
       initials: 'SR',
       avatarBg: '#15803d',
       author: 'Dr. Sunita Rao',
-      business: 'Apex Dental & Healthcare Clinic',
-      highlight: 'Verified Healthcare · 22 Critical Issues Resolved',
+      business: 'Apex Dental Clinic',
     },
     {
-      badge: 'Saved ₹42,000/mo on Ads',
-      pillClass: 'stat-pill-primary',
-      title: '"I saved so much money on ads, and our electronics store reviews skyrocketed!"',
-      text: '"We used to waste ₹35,000 every month on local print ads and sponsored social boosts with zero trackable return. With KindlyRate at our billing desk, customers do the selling for us. Our review volume shot up by 320%, saving over ₹42,000 straight into profit every month!"',
+      badge: 'Saved on local ad spend',
+      title: '"Organic Map calls replaced most of our recurring local print and sponsored ads."',
+      text: '"We used to spend ₹35,000+ monthly on flyers and local ads. Now our billing counter stand drives consistent new walk-ins directly from Google Maps."',
       initials: 'RV',
-      avatarBg: '#d97706',
+      avatarBg: '#b45309',
       author: 'Rajesh Verma',
-      business: 'Verma Electronics & Gadgets',
-      highlight: 'Verified Retail Store · ₹84,000 Saved in Ads',
+      business: 'Verma Electronics',
     },
     {
-      badge: '+₹1.8L/mo Walk-ins',
-      pillClass: 'stat-pill-neutral',
-      title: '"Salon revenue increased by ₹1.8 Lakhs/mo. Clients started pouring in from Google Maps."',
-      text: '"When people search best salon near me, Google Maps recommends businesses with the highest volume of recent authentic reviews. Since placing KindlyRate smart stands at our billing counter, new client walk-ins jumped by 45%. Monthly revenue surged by ₹1,80,000!"',
+      badge: '+45% Walk-In Clients',
+      title: '"Clients scan right at the mirror while checking their hair color finish."',
+      text: '"Our stylists love seeing their names mentioned in 5-star reviews. New client walk-ins from neighborhood searches rose visibly within two months."',
       initials: 'PS',
-      avatarBg: '#0284c7',
+      avatarBg: '#0369a1',
       author: 'Priya Sundaram',
-      business: 'Glow & Glamour Unisex Salon & Spa',
-      highlight: 'Verified Salon & Spa · 45% Client Surge',
+      business: 'Glow & Glamour Salon',
     },
     {
-      badge: '72% AI Review Rate',
-      pillClass: 'stat-pill-primary',
-      title: '"Clients love that AI drafts their review in 15 seconds. Scan-to-Google rate hit 72%!"',
-      text: '"Customers never wanted to type long paragraphs on their phone. With KindlyRate’s 1-click AI draft generation, 72% of clients who scan actually copy and post to Google Maps. Our review velocity jumped from 4 reviews/wk to 28 reviews/wk!"',
-      initials: 'AS',
-      avatarBg: '#7c3aed',
-      author: 'Arjun Singhania',
-      business: 'Royal Heritage Living & Suites',
-      highlight: 'Verified Hospitality · 72% Conversion Rate',
-    },
-    {
-      badge: '100% Reputation Shield',
-      pillClass: 'stat-pill-success',
-      title: '"Caught a repair delay complaint in 3 minutes and converted an upset car owner to a lifetime regular."',
-      text: '"A customer had an unexpected service delay. Rather than venting publicly on Google Maps, KindlyRate diverted their rating to my manager inbox. We resolved the concern immediately. The owner left thrilled and posted 5 stars on their next visit!"',
+      badge: 'Private issue resolution',
+      title: '"Caught a service delay complaint privately in 3 minutes before checkout."',
+      text: '"A customer had a billing wait issue. Their 2-star alert hit my phone immediately so we apologized and resolved it on the spot instead of losing a regular client."',
       initials: 'VR',
-      avatarBg: '#059669',
+      avatarBg: '#047857',
       author: 'Vikramaditya Rao',
-      business: 'SpeedTech Auto Care & Motors',
-      highlight: 'Verified Auto Workshop · Zero Public 1-Star Leaks',
+      business: 'SpeedTech Auto Care',
     },
   ];
+
+  const industry = INDUSTRY_TABS[activeIndustry];
 
   return (
     <div className="app-container" style={{ background: 'var(--bg-canvas)', color: 'var(--text)' }}>
@@ -189,72 +276,69 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
       <nav
         aria-label="Main Website Navigation"
         style={{
-          background: 'var(--surface)',
-          borderBottom: '1.5px solid var(--border-light)',
+          background: 'rgba(255, 255, 255, 0.96)',
+          backdropFilter: 'blur(10px)',
+          borderBottom: '1px solid var(--border)',
           padding: '12px 18px',
           position: 'sticky',
           top: 0,
           zIndex: 100,
-          boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)',
         }}
       >
-        <div className="landing-nav-container">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                window.history.pushState({}, '', '/');
-              }}
-              style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}
-              title="KindlyRate Home"
-            >
-              <KindlyRateBrand iconSize={36} fontSize={22} />
-            </a>
-            <span
-              className="stat-pill stat-pill-success hide-on-phone"
-              style={{ fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-            >
-              ● #1 Local Reputation Suite
-            </span>
-          </div>
+        <div className="landing-nav-container" style={{ maxWidth: '1180px' }}>
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              window.history.pushState({}, '', '/');
+            }}
+            style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}
+            title="KindlyRate Home"
+          >
+            <KindlyRateBrand iconSize={34} fontSize={21} />
+          </a>
 
-          {/* Crawlable Desktop Nav Links */}
-          <div className="hide-on-phone" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          {/* Desktop Navigation */}
+          <div className="desktop-nav-links">
             <a
               href="/features"
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
-                window.history.pushState({}, '', '/features');
+                scrollToSection('features', '/features');
               }}
-              style={{
-                color: '#334155',
-                textDecoration: 'none',
-                fontWeight: 600,
-                fontSize: '13.5px',
-                padding: '6px 12px',
-                borderRadius: '6px',
-              }}
+              style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '13.5px', padding: '7px 11px', borderRadius: '6px' }}
             >
-              Features
+              How It Works
+            </a>
+            <a
+              href="/google-review-stand"
+              onClick={(e) => {
+                e.preventDefault();
+                goSolution('/google-review-stand');
+              }}
+              style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '13.5px', padding: '7px 11px', borderRadius: '6px' }}
+            >
+              Review Stands
+            </a>
+            <a
+              href="/google-business-profile-checklist"
+              onClick={(e) => {
+                e.preventDefault();
+                goTool('checklist');
+              }}
+              style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '13.5px', padding: '7px 11px', borderRadius: '6px' }}
+            >
+              Free SEO Tools
             </a>
             <a
               href="/pricing"
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
-                window.history.pushState({}, '', '/pricing');
+                scrollToSection('pricing', '/pricing');
               }}
-              style={{
-                color: '#334155',
-                textDecoration: 'none',
-                fontWeight: 600,
-                fontSize: '13.5px',
-                padding: '6px 12px',
-                borderRadius: '6px',
-              }}
+              style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '13.5px', padding: '7px 11px', borderRadius: '6px' }}
             >
               Pricing
             </a>
@@ -262,83 +346,28 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
               href="/blog"
               onClick={(e) => {
                 e.preventDefault();
-                if (onNavigateBlog) {
-                  onNavigateBlog();
-                } else {
-                  window.location.href = '/blog';
-                }
+                if (onNavigateBlog) onNavigateBlog();
+                else window.location.href = '/blog';
               }}
-              style={{
-                color: '#334155',
-                textDecoration: 'none',
-                fontWeight: 600,
-                fontSize: '13.5px',
-                padding: '6px 12px',
-                borderRadius: '6px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-              }}
+              style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '13.5px', padding: '7px 11px', borderRadius: '6px' }}
             >
-              <BookOpen size={14} style={{ marginRight: '2px' }} /> Articles &amp; Blog
+              Guides
             </a>
             <a
               href="/careers"
               onClick={(e) => {
                 e.preventDefault();
-                if (onNavigateCareers) {
-                  onNavigateCareers();
-                } else {
-                  window.location.href = '/careers';
-                }
+                if (onNavigateCareers) onNavigateCareers();
+                else window.location.href = '/careers';
               }}
-              style={{
-                color: '#334155',
-                textDecoration: 'none',
-                fontWeight: 600,
-                fontSize: '13.5px',
-                padding: '6px 12px',
-                borderRadius: '6px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-              }}
+              style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '13.5px', padding: '7px 11px', borderRadius: '6px' }}
             >
               Careers
-              <span
-                style={{
-                  fontSize: '9.5px',
-                  background: 'rgba(22, 163, 74, 0.1)',
-                  color: '#15803d',
-                  padding: '1px 5px',
-                  borderRadius: '10px',
-                  fontWeight: 700,
-                }}
-              >
-                Hiring
-              </span>
-            </a>
-            <a
-              href="/faq"
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' });
-                window.history.pushState({}, '', '/faq');
-              }}
-              style={{
-                color: '#334155',
-                textDecoration: 'none',
-                fontWeight: 600,
-                fontSize: '13.5px',
-                padding: '6px 12px',
-                borderRadius: '6px',
-              }}
-            >
-              FAQ
             </a>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          {/* Right Actions + Mobile Toggle */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <a
               href="/login"
               onClick={(e) => {
@@ -346,22 +375,9 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
                 onNavigateLogin();
               }}
               className="btn btn-secondary"
-              style={{
-                fontSize: '13.5px',
-                padding: '7px 14px',
-                fontWeight: 600,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: '#ffffff',
-                border: '1.5px solid #cbd5e1',
-                color: '#0f172a',
-                borderRadius: '8px',
-                textDecoration: 'none',
-              }}
+              style={{ fontSize: '13.5px', padding: '8px 14px', minHeight: '38px' }}
             >
-              <LogIn size={14} color="#475569" />
-              <span>Sign In</span>
+              Sign In
             </a>
             <a
               href="/signup"
@@ -369,581 +385,746 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
                 e.preventDefault();
                 onStartOnboarding();
               }}
-              className="btn btn-primary"
-              style={{
-                fontSize: '13.5px',
-                padding: '7px 16px',
-                fontWeight: 700,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                boxShadow: '0 2px 8px rgba(154, 64, 24, 0.25)',
-                borderRadius: '8px',
-                textDecoration: 'none',
-                color: '#ffffff',
-              }}
+              className="btn btn-primary hide-on-phone"
+              style={{ fontSize: '13.5px', padding: '8px 16px', minHeight: '38px' }}
             >
-              <span>Sign Up Free →</span>
+              <span>Get Started</span>
+              <ArrowRight size={14} />
             </a>
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section style={{ textAlign: 'center', padding: '48px 16px 36px', maxWidth: '980px', margin: '0 auto' }}>
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            padding: '6px 14px',
-            borderRadius: '999px',
-            marginBottom: '18px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-            maxWidth: '100%',
-          }}
-        >
-          <GoogleLogo size={16} />
-          <span style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text)', whiteSpace: 'normal' }}>
-            Trusted by 876+ Businesses · 1.2M+ Real Reviews Generated · Google Local 3-Pack Growth
-          </span>
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="public-mobile-drawer">
+          <button type="button" className="drawer-link" onClick={() => scrollToSection('features', '/features')}>
+            <span>How KindlyRate Works</span>
+            <ArrowRight size={15} color="var(--text-subtle)" />
+          </button>
+          <a href="/google-review-stand" onClick={(e) => { e.preventDefault(); goSolution('/google-review-stand'); }}>
+            <span>Smart NFC &amp; QR Review Stands</span>
+            <ArrowRight size={15} color="var(--text-subtle)" />
+          </a>
+          <a href="/google-business-profile-checklist" onClick={(e) => { e.preventDefault(); goTool('checklist'); }}>
+            <span>Free 20-Point GBP Checklist</span>
+            <ArrowRight size={15} color="var(--primary)" />
+          </a>
+          <a href="/google-review-link-generator" onClick={(e) => { e.preventDefault(); goTool('generator'); }}>
+            <span>Free Google Review Link Generator</span>
+            <ArrowRight size={15} color="var(--primary)" />
+          </a>
+          <button type="button" className="drawer-link" onClick={() => scrollToSection('pricing', '/pricing')}>
+            <span>Pricing Plans (From ₹79)</span>
+            <ArrowRight size={15} color="var(--text-subtle)" />
+          </button>
+          <a
+            href="/blog"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              if (onNavigateBlog) onNavigateBlog();
+              else window.location.href = '/blog';
+            }}
+          >
+            <span>Local SEO Guides &amp; Blog</span>
+            <ArrowRight size={15} color="var(--text-subtle)" />
+          </a>
+          <a
+            href="/careers"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              if (onNavigateCareers) onNavigateCareers();
+              else window.location.href = '/careers';
+            }}
+          >
+            <span>Careers (Open Roles)</span>
+            <ArrowRight size={15} color="var(--text-subtle)" />
+          </a>
+          <div style={{ paddingTop: '8px', borderTop: '1px solid var(--border-light)' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onStartOnboarding();
+              }}
+              className="btn btn-primary btn-block"
+            >
+              Start ₹79 Trial Now
+              <ArrowRight size={15} />
+            </button>
+          </div>
         </div>
+      )}
 
-        <h1 className="serif serif-h1" style={{ fontSize: 'clamp(28px, 6vw, 50px)', lineHeight: 1.18, marginBottom: '18px', letterSpacing: '-0.02em' }}>
-          Turn Happy In-Person Customers into 5-Star Google Reviews Automatically
-        </h1>
-        <p style={{ fontSize: 'clamp(15px, 3.5vw, 18px)', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '28px', maxWidth: '780px', margin: '0 auto 28px' }}>
-          Place smart acrylic QR stands at your billing counters, reception, or tables. Customers tap ratings in 30 seconds, and our server-side AI crafts personalized, authentic reviews ready to paste straight to Google Maps.
-        </p>
-
-        {/* Hero Main Action Hub */}
-        <div style={{ maxWidth: '680px', margin: '0 auto 36px' }}>
-          {/* 1-Click Google Sign Up Button */}
-          <div style={{ maxWidth: '360px', margin: '0 auto 14px' }}>
-            <GoogleAuthButton
-              label="Sign up with Google (Instant Free Trial)"
-              flow="onboarding"
-              onSuccess={(res) => {
-                if (res.businesses && res.businesses.length > 0) {
-                  window.location.reload();
-                } else {
-                  onStartOnboarding();
-                }
-              }}
-            />
-          </div>
-
-          {/* Main Dual Action Buttons */}
-          <div
-            className="hero-cta-group"
-            style={{
-              display: 'flex',
-              gap: '12px',
-              justifyContent: 'center',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              marginBottom: '14px',
-            }}
-          >
-            <button
-              className="btn btn-primary btn-lg"
-              onClick={onStartOnboarding}
-              style={{
-                padding: '13px 26px',
-                fontSize: '15px',
-                fontWeight: 800,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                boxShadow: '0 4px 16px rgba(154, 64, 24, 0.35)',
-                borderRadius: '12px',
-              }}
-            >
-              <span>Sign Up with Email →</span>
-            </button>
-
-            <button
-              className="btn btn-secondary btn-lg"
-              onClick={onNavigateLogin}
-              style={{
-                padding: '13px 22px',
-                fontSize: '14.5px',
-                fontWeight: 700,
-                background: '#ffffff',
-                border: '1.5px solid #cbd5e1',
-                color: '#0f172a',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                borderRadius: '12px',
-                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.05)',
-              }}
-            >
-              <Key size={16} color="#64748b" />
-              <span>Sign In to Account</span>
-            </button>
-          </div>
-
-          <div style={{ fontSize: '12.5px', color: '#64748b', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '14px' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><Zap size={14} color="#ea580c" /> 15-Second Setup</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><CreditCard size={14} color="#ea580c" /> No Credit Card Required</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><ShieldCheck size={14} color="#ea580c" /> 100% Google Policy Compliant</span>
-          </div>
-
-          {/* Quick-Access Pathway Helper Strip */}
-          <div
-            style={{
-              background: '#ffffff',
-              border: '1.5px solid #e2e8f0',
-              borderRadius: '12px',
-              padding: '10px 16px',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: '12px',
-              fontSize: '12.5px',
-              color: '#475569',
-              flexWrap: 'wrap',
-              boxShadow: '0 2px 6px rgba(0, 0, 0, 0.03)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ color: '#15803d', fontWeight: 700 }}>● New Merchant?</span>
-              <button
-                type="button"
-                onClick={onStartOnboarding}
+      {/* ======================================================== */}
+      {/* HERO: EDITORIAL SPLIT WITH INTERACTIVE LIVE PREVIEW      */}
+      {/* ======================================================== */}
+      <section style={{ padding: '44px 0 56px', borderBottom: '1px solid var(--border)', background: '#ffffff' }}>
+        <div className="landing-section-wrap">
+          <div className="hero-split-grid">
+            {/* Left Copy & Clear Primary Action */}
+            <div>
+              <a
+                href="/google-business-profile-checklist"
+                onClick={(e) => {
+                  e.preventDefault();
+                  goTool('checklist');
+                }}
                 style={{
-                  background: 'none',
-                  border: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  background: 'var(--primary-light)',
+                  border: '1px solid var(--primary-container)',
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
                   color: 'var(--primary)',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  padding: 0,
-                  textDecoration: 'underline',
-                  fontSize: '12.5px',
+                  marginBottom: '18px',
+                  textDecoration: 'none',
                 }}
               >
-                Create Account in 2 mins
-              </button>
-            </div>
+                <ClipboardList size={14} />
+                <span>Free 2026 Google Business Profile Audit Checklist</span>
+                <ArrowRight size={13} />
+              </a>
 
-            <span style={{ color: '#cbd5e1' }} className="hide-on-phone">|</span>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ color: '#0f172a', fontWeight: 700 }}>● Already Registered?</span>
-              <button
-                type="button"
-                onClick={onNavigateLogin}
+              <h1
+                className="serif"
                 style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#2563eb',
+                  fontSize: 'clamp(32px, 5.2vw, 52px)',
+                  lineHeight: 1.12,
                   fontWeight: 700,
-                  cursor: 'pointer',
-                  padding: 0,
-                  textDecoration: 'underline',
-                  fontSize: '12.5px',
+                  color: '#0f172a',
+                  marginBottom: '18px',
+                  letterSpacing: '-0.025em',
                 }}
               >
-                Sign In Here
-              </button>
-            </div>
-          </div>
-        </div>
+                Turn everyday counter visits into verified 5-star Google reviews.
+              </h1>
 
-        {/* Real Customer Metrics Ribbon (876+ Clients, 1.2M+ Reviews, 4.9★ Rating, ₹4.8Cr+ Revenue Lift) */}
-        <div
-          style={{
-            paddingTop: '32px',
-            borderTop: '1px solid var(--border)',
-          }}
-        >
-          <div className="home-metrics-grid" style={{ textAlign: 'left' }}>
-            {/* Box 1: 876+ Clients */}
-            <div
-              style={{
-                background: 'var(--surface)',
-                border: '1px solid var(--border)',
-                padding: '16px 18px',
-                borderRadius: '12px',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span className="metric-val" style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
-                  876+
+              <p
+                style={{
+                  fontSize: 'clamp(15.5px, 2.5vw, 18px)',
+                  color: 'var(--text-muted)',
+                  lineHeight: 1.65,
+                  marginBottom: '28px',
+                  maxWidth: '540px',
+                }}
+              >
+                Place a smart NFC &amp; QR stand at your billing counter or table. Happy customers post authentic keyword-rich reviews in 15 seconds, while negative feedback routes privately to your manager first.
+              </p>
+
+              {/* Focused CTA Pair + Google */}
+              <div className="hero-cta-group" style={{ justifyContent: 'flex-start', marginBottom: '16px' }}>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-lg"
+                  onClick={onStartOnboarding}
+                  style={{ padding: '14px 26px', fontSize: '15.5px', fontWeight: 700 }}
+                >
+                  <span>Start 30-Day Trial — ₹79</span>
+                  <ArrowRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-lg"
+                  onClick={onNavigateLogin}
+                  style={{ padding: '14px 20px', fontSize: '15px', fontWeight: 600 }}
+                >
+                  Merchant Sign In
+                </button>
+              </div>
+
+              <div style={{ maxWidth: '330px', marginBottom: '22px' }}>
+                <GoogleAuthButton
+                  label="Continue with Google"
+                  flow="onboarding"
+                  onSuccess={(res) => {
+                    if (res.businesses && res.businesses.length > 0) {
+                      window.location.reload();
+                    } else {
+                      onStartOnboarding();
+                    }
+                  }}
+                />
+              </div>
+
+              {/* Clean Trust Proof */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', fontSize: '13px', color: 'var(--text-muted)', paddingTop: '14px', borderTop: '1px solid var(--border-light)' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <GoogleLogo size={15} />
+                  <strong style={{ color: '#0f172a' }}>876+</strong> active businesses
                 </span>
-                <Users size={18} style={{ color: 'var(--primary)' }} />
-              </div>
-              <div className="metric-title" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text)', marginBottom: '2px' }}>
-                Active Business Clients
-              </div>
-              <div className="metric-desc" style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                Across 42+ cities in India
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <span className="status-dot-active" />
+                  <strong className="kpi-value" style={{ color: '#0f172a' }}>{liveReviewsCount.toLocaleString('en-IN')}</strong> reviews collected
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <ShieldCheck size={14} color="var(--success)" />
+                  Google Policy Compliant
+                </span>
               </div>
             </div>
 
-            {/* Box 2: Real Customer Reviews Live Ticker */}
+            {/* Right Interactive Live Product Sandbox */}
             <div
               style={{
-                background: 'var(--surface)',
+                background: 'var(--background)',
                 border: '1px solid var(--border)',
-                padding: '16px 18px',
-                borderRadius: '12px',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                position: 'relative',
+                borderRadius: '20px',
+                padding: '18px',
+                boxShadow: 'var(--shadow-lg)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span
-                    className="metric-val"
-                    style={{
-                      fontSize: '24px',
-                      fontWeight: 800,
-                      color: tickerFlashed ? 'var(--primary)' : 'var(--text)',
-                      letterSpacing: '-0.02em',
-                      fontVariantNumeric: 'tabular-nums',
-                      transition: 'color 0.25s ease',
-                    }}
-                  >
-                    {liveReviewsCount.toLocaleString('en-IN')}
-                  </span>
-                  {tickerFlashed && (
-                    <span
+              {/* Switcher between Interactive Customer Screen & Counter Stand */}
+              <div
+                style={{
+                  display: 'flex',
+                  background: '#ffffff',
+                  border: '1px solid var(--border)',
+                  borderRadius: '10px',
+                  padding: '4px',
+                  gap: '4px',
+                  marginBottom: '16px',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setDemoTab('flow')}
+                  style={{
+                    flex: 1,
+                    padding: '8px 12px',
+                    borderRadius: '7px',
+                    border: 'none',
+                    fontSize: '12.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    background: demoTab === 'flow' ? 'var(--primary)' : 'transparent',
+                    color: demoTab === 'flow' ? '#ffffff' : 'var(--text-muted)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    minHeight: '36px',
+                  }}
+                >
+                  <Smartphone size={14} /> Try Customer Flow
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoTab('stand')}
+                  style={{
+                    flex: 1,
+                    padding: '8px 12px',
+                    borderRadius: '7px',
+                    border: 'none',
+                    fontSize: '12.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    background: demoTab === 'stand' ? 'var(--primary)' : 'transparent',
+                    color: demoTab === 'stand' ? '#ffffff' : 'var(--text-muted)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    minHeight: '36px',
+                  }}
+                >
+                  <QrCode size={14} /> Counter Stand Studio
+                </button>
+              </div>
+
+              {demoTab === 'flow' ? (
+                <div
+                  style={{
+                    background: '#ffffff',
+                    border: '1px solid var(--border)',
+                    borderRadius: '14px',
+                    padding: '20px',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                    <div>
+                      <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                        Interactive Demo · Counter Scan
+                      </div>
+                      <div style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>
+                        Apex Store &amp; Service
+                      </div>
+                    </div>
+                    <GoogleLogo size={20} />
+                  </div>
+
+                  {/* Clickable Star Rating Selector */}
+                  <div style={{ marginBottom: '14px' }}>
+                    <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>
+                      Tap a rating to test positive vs. shield flow:
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setDemoStars(star)}
+                          style={{
+                            padding: '6px 10px',
+                            borderRadius: '8px',
+                            border: demoStars === star ? '1.5px solid var(--primary)' : '1px solid var(--border)',
+                            background: demoStars === star ? 'var(--primary-light)' : '#ffffff',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            cursor: 'pointer',
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            color: '#0f172a',
+                            minHeight: '36px',
+                          }}
+                        >
+                          <span>{star}</span>
+                          <StarIcon size={14} filled={star <= demoStars} color="#d97706" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {demoStars >= 4 ? (
+                    <div>
+                      <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-subtle)', marginBottom: '8px' }}>
+                        Tap what stood out (shapes Google search keywords):
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                        {['Fast Checkout', 'Helpful Staff', 'Clean Counter', 'Fair Pricing'].map((tag) => {
+                          const active = demoTags.includes(tag);
+                          return (
+                            <button
+                              key={tag}
+                              type="button"
+                              onClick={() =>
+                                setDemoTags((prev) =>
+                                  prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]
+                                )
+                              }
+                              style={{
+                                padding: '5px 11px',
+                                borderRadius: '999px',
+                                fontSize: '12px',
+                                fontWeight: 600,
+                                border: active ? '1.5px solid var(--primary)' : '1px solid var(--border)',
+                                background: active ? 'var(--primary-light)' : '#ffffff',
+                                color: active ? 'var(--primary)' : 'var(--text-muted)',
+                                cursor: 'pointer',
+                                minHeight: '32px',
+                              }}
+                            >
+                              {tag}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div
+                        style={{
+                          background: 'var(--surface-container)',
+                          borderRadius: '10px',
+                          padding: '12px',
+                          fontSize: '13px',
+                          color: '#1e293b',
+                          lineHeight: 1.55,
+                          marginBottom: '12px',
+                        }}
+                      >
+                        <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-subtle)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                          <MessageSquare size={12} color="var(--primary)" /> Auto-drafted in natural tone (Editable)
+                        </div>
+                        {demoDraftText}
+                      </div>
+
+                      <div
+                        style={{
+                          background: '#15803d',
+                          color: '#ffffff',
+                          borderRadius: '8px',
+                          padding: '10px 14px',
+                          fontSize: '13px',
+                          fontWeight: 700,
+                          textAlign: 'center',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '6px',
+                        }}
+                      >
+                        <Check size={15} /> Copies draft &amp; opens your Google Maps review box
+                      </div>
+                    </div>
+                  ) : (
+                    <div
                       style={{
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        color: 'var(--success)',
-                        background: 'rgba(21, 128, 61, 0.12)',
-                        padding: '1px 5px',
-                        borderRadius: '4px',
+                        background: '#fff7ed',
+                        border: '1px solid #fed7aa',
+                        borderRadius: '12px',
+                        padding: '14px',
                       }}
                     >
-                      +1
-                    </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13.5px', fontWeight: 700, color: '#9a3412', marginBottom: '6px' }}>
+                        <ShieldCheck size={16} /> Private Manager Resolution Mode Triggered
+                      </div>
+                      <p style={{ fontSize: '13px', color: '#475569', lineHeight: 1.55, margin: '0 0 10px' }}>
+                        Because the guest tapped {demoStars} star{demoStars === 1 ? '' : 's'}, they see a polite apology form and your floor manager receives an instant WhatsApp alert to resolve it before they leave.
+                      </p>
+                      <div style={{ fontSize: '11.5px', color: 'var(--text-subtle)' }}>
+                        Note: Direct Google link stays visible below for 100% Google policy compliance.
+                      </div>
+                    </div>
                   )}
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span className="status-dot-active" title="Live stream active" />
-                  <TrendingUpIcon size={16} color="var(--success)" />
+              ) : (
+                <div
+                  style={{
+                    background: '#ffffff',
+                    border: `1.5px solid ${standTheme.border}`,
+                    borderRadius: '14px',
+                    padding: '22px 20px',
+                    textAlign: 'center',
+                  }}
+                >
+                  <div style={{ display: 'inline-flex', gap: '8px', marginBottom: '16px' }}>
+                    {[
+                      { id: 'terracotta' as const, label: 'Terracotta' },
+                      { id: 'charcoal' as const, label: 'Charcoal' },
+                      { id: 'slate' as const, label: 'Minimal Slate' },
+                    ].map((swatch) => (
+                      <button
+                        key={swatch.id}
+                        type="button"
+                        onClick={() => setStandColor(swatch.id)}
+                        style={{
+                          padding: '5px 12px',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          borderRadius: '999px',
+                          border: standColor === swatch.id ? `1.5px solid ${standTheme.accent}` : '1px solid var(--border)',
+                          background: standColor === swatch.id ? standTheme.headerBg : '#ffffff',
+                          color: '#0f172a',
+                          cursor: 'pointer',
+                          minHeight: '32px',
+                        }}
+                      >
+                        {swatch.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Mock Acrylic Plaque */}
+                  <div
+                    style={{
+                      maxWidth: '250px',
+                      margin: '0 auto',
+                      border: `2px solid ${standTheme.accent}`,
+                      borderRadius: '16px',
+                      overflow: 'hidden',
+                      background: '#ffffff',
+                      boxShadow: 'var(--shadow-md)',
+                    }}
+                  >
+                    <div style={{ background: standTheme.accent, color: '#ffffff', padding: '10px 12px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.03em' }}>
+                      TAP NFC OR SCAN QR
+                    </div>
+                    <div style={{ padding: '18px 14px' }}>
+                      <div style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a', marginBottom: '4px' }}>
+                        Apex Bistro &amp; Cafe
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'center', gap: '3px', marginBottom: '12px' }}>
+                        {[...Array(5)].map((_, i) => (
+                          <StarIcon key={i} size={15} color="#d97706" />
+                        ))}
+                      </div>
+                      <div
+                        style={{
+                          width: '108px',
+                          height: '108px',
+                          margin: '0 auto 10px',
+                          border: '1px solid var(--border)',
+                          borderRadius: '10px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          background: standTheme.headerBg,
+                        }}
+                      >
+                        <QrCode size={76} color={standTheme.accent} strokeWidth={1.6} />
+                      </div>
+                      <div style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-muted)' }}>
+                        NTAG213 NFC + Vector QR · Ready to Print or Order
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div className="metric-title" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text)', marginBottom: '2px' }}>
-                Real Reviews Generated
-              </div>
-              <div className="metric-desc" style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                Live count across 876+ stores · Increasing now
-              </div>
-            </div>
-
-            {/* Box 3: 4.9★ Average Rating */}
-            <div
-              style={{
-                background: 'var(--surface)',
-                border: '1px solid var(--border)',
-                padding: '16px 18px',
-                borderRadius: '12px',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <span className="metric-val" style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
-                    4.9
-                  </span>
-                  <span style={{ color: 'var(--star-active)', fontSize: '18px' }}>★</span>
-                </div>
-                <GoogleLogo size={16} />
-              </div>
-              <div className="metric-title" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text)', marginBottom: '2px' }}>
-                Average Merchant Rating
-              </div>
-              <div className="metric-desc" style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                Across all active Google profiles
-              </div>
-            </div>
-
-            {/* Box 4: ₹4.8 Cr+ Walk-In Revenue */}
-            <div
-              style={{
-                background: 'var(--surface)',
-                border: '1px solid var(--border)',
-                padding: '16px 18px',
-                borderRadius: '12px',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span className="metric-val" style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
-                  ₹4.8 Cr+
-                </span>
-                <ShieldIcon size={18} color="var(--primary)" />
-              </div>
-              <div className="metric-title" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text)', marginBottom: '2px' }}>
-                Walk-In Revenue Unlocked
-              </div>
-              <div className="metric-desc" style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                From #1 Google Local 3-Pack
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Real Customer Categories Trust Strip */}
-      <section style={{ padding: '28px 16px', background: 'var(--surface-container)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto', textAlign: 'center' }}>
-          <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '14px' }}>
-            Trusted by 876+ Merchants Across High-Traffic Local Industries
-          </div>
-          <div className="industry-trust-grid">
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '12px 14px', textAlign: 'left' }}>
-              <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text)', marginBottom: '3px' }}>
-                Restaurants &amp; Cafes
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                <strong style={{ color: 'var(--primary)' }}>320+</strong> Outlets · 480K+ Reviews
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--success)', marginTop: '4px', fontWeight: 600 }}>
-                +42% Weekend table turnover
-              </div>
-            </div>
-
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '12px 14px', textAlign: 'left' }}>
-              <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text)', marginBottom: '3px' }}>
-                Clinics &amp; Healthcare
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                <strong style={{ color: 'var(--primary)' }}>190+</strong> Practices · 210K+ Reviews
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--success)', marginTop: '4px', fontWeight: 600 }}>
-                3.3 ★ ➔ 4.8 ★ Score recovery
-              </div>
-            </div>
-
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '12px 14px', textAlign: 'left' }}>
-              <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text)', marginBottom: '3px' }}>
-                Salons &amp; Wellness
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                <strong style={{ color: 'var(--primary)' }}>185+</strong> Salons · 290K+ Reviews
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--success)', marginTop: '4px', fontWeight: 600 }}>
-                +45% In-person new walk-ins
-              </div>
-            </div>
-
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', padding: '12px 14px', textAlign: 'left' }}>
-              <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--text)', marginBottom: '3px' }}>
-                Retail &amp; Auto Services
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                <strong style={{ color: 'var(--primary)' }}>181+</strong> Stores · 268K+ Reviews
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--success)', marginTop: '4px', fontWeight: 600 }}>
-                #1 Local Google 3-Pack rank
-              </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
       {/* ======================================================== */}
-      {/* SECTION: HOW KINDLYRATE WORKS IN 3 SIMPLE STEPS          */}
+      {/* 4 COMPACT REAL METRICS RIBBON                            */}
       {/* ======================================================== */}
-      <section id="features" style={{ padding: '64px 16px 54px', background: '#ffffff', borderTop: '1px solid var(--border-light)', borderBottom: '1px solid var(--border-light)' }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-            <span className="badge badge-primary" style={{ marginBottom: '8px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              ✦ 15-Second Customer Journey
-            </span>
-            <h2 className="serif" style={{ fontSize: 'clamp(26px, 4.5vw, 38px)', fontWeight: 700, color: '#0f172a', margin: '6px 0 10px' }}>
-              How KindlyRate Works for Your Business
+      <section style={{ padding: '28px 0', background: 'var(--surface-container)', borderBottom: '1px solid var(--border)' }}>
+        <div className="landing-section-wrap">
+          <div className="home-metrics-grid">
+            <div style={{ background: '#ffffff', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px 18px' }}>
+              <div className="metric-val kpi-value" style={{ fontSize: '24px', fontWeight: 800, color: '#0f172a' }}>876+</div>
+              <div className="metric-title" style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a', marginTop: '4px' }}>Active Businesses</div>
+              <div className="metric-desc" style={{ fontSize: '12px', color: 'var(--text-subtle)' }}>Across 42+ cities</div>
+            </div>
+            <div style={{ background: '#ffffff', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px 18px' }}>
+              <div className="metric-val kpi-value" style={{ fontSize: '24px', fontWeight: 800, color: 'var(--primary)' }}>{liveReviewsCount.toLocaleString('en-IN')}</div>
+              <div className="metric-title" style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a', marginTop: '4px' }}>Reviews Collected</div>
+              <div className="metric-desc" style={{ fontSize: '12px', color: 'var(--text-subtle)' }}>Verified customer posts</div>
+            </div>
+            <div style={{ background: '#ffffff', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px 18px' }}>
+              <div className="metric-val kpi-value" style={{ fontSize: '24px', fontWeight: 800, color: '#0f172a' }}>4.9 / 5</div>
+              <div className="metric-title" style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a', marginTop: '4px' }}>Merchant Rating</div>
+              <div className="metric-desc" style={{ fontSize: '12px', color: 'var(--text-subtle)' }}>Consistent Local 3-Pack</div>
+            </div>
+            <div style={{ background: '#ffffff', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px 18px' }}>
+              <div className="metric-val kpi-value" style={{ fontSize: '24px', fontWeight: 800, color: 'var(--success)' }}>48.2%</div>
+              <div className="metric-title" style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a', marginTop: '4px' }}>Scan-to-Post Rate</div>
+              <div className="metric-desc" style={{ fontSize: '12px', color: 'var(--text-subtle)' }}>Vs 2–3% on SMS links</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* HOW IT WORKS IN 3 CLEAR STEPS                            */}
+      {/* ======================================================== */}
+      <section id="features" style={{ padding: '72px 0', background: '#ffffff', borderBottom: '1px solid var(--border)' }}>
+        <div className="landing-section-wrap">
+          <div style={{ maxWidth: '680px', marginBottom: '40px' }}>
+            <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--primary)', marginBottom: '8px' }}>
+              15-Second Counter Experience
+            </div>
+            <h2 className="serif" style={{ fontSize: 'clamp(26px, 4.2vw, 36px)', fontWeight: 700, color: '#0f172a', marginBottom: '12px', lineHeight: 1.2 }}>
+              Why happy walk-ins rarely review—and how KindlyRate fixes it
             </h2>
-            <p style={{ color: '#64748b', fontSize: '16px', maxWidth: '680px', margin: '0 auto', lineHeight: 1.6 }}>
-              Most happy customers walk out without reviewing, while unhappy customers go straight to Google. KindlyRate makes getting 5-star reviews effortless in 3 simple steps:
+            <p style={{ fontSize: '16px', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
+              Satisfied customers intend to review later, then forget in traffic. Only upset guests make time to search your business and leave 1 star.
             </p>
           </div>
 
-          {/* 3 Step Flow Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '20px', marginBottom: '36px' }}>
-            {/* Step 1 */}
-            <div style={{ background: '#f8fafc', border: '1.5px solid #e2e8f0', borderRadius: '16px', padding: '26px 22px', position: 'relative' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '42px', height: '42px', borderRadius: '12px', background: '#fee2e2', color: '#9a4018', fontWeight: 800, fontSize: '18px', marginBottom: '16px' }}>
-                1
-              </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
-                Place Your Smart QR Stand
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+            <div style={{ background: 'var(--background)', border: '1px solid var(--border)', borderRadius: '14px', padding: '26px' }}>
+              <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--primary)', marginBottom: '12px' }}>STEP 01</div>
+              <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: '18px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
+                Tap NFC or Scan Counter QR
               </h3>
-              <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.6, marginBottom: '14px' }}>
-                Place your custom laser-cut acrylic or printed QR stand at your billing counter, reception desk, or dining tables. Customers scan it with any smartphone camera in 3 seconds.
+              <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: 1.65, margin: 0 }}>
+                Place your stand right beside your payment scanner, dining tables, or reception. Works directly in Safari or Chrome—no app downloads or logins required.
               </p>
-              <div style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '8px 12px', fontSize: '12px', color: '#0f172a', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <Store size={14} color="#ea580c" />
-                <span>Zero app download needed for customers</span>
-              </div>
             </div>
 
-            {/* Step 2 */}
-            <div style={{ background: '#f8fafc', border: '1.5px solid #e2e8f0', borderRadius: '16px', padding: '26px 22px', position: 'relative' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '42px', height: '42px', borderRadius: '12px', background: '#fef3c7', color: '#b45309', fontWeight: 800, fontSize: '18px', marginBottom: '16px' }}>
-                2
-              </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
-                AI Generates 5-Star Reviews
+            <div style={{ background: 'var(--background)', border: '1px solid var(--border)', borderRadius: '14px', padding: '26px' }}>
+              <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--primary)', marginBottom: '12px' }}>STEP 02</div>
+              <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: '18px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
+                Instant Natural Review Draft
               </h3>
-              <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.6, marginBottom: '14px' }}>
-                Customers hate typing long text on phone keyboards. After answering 2 quick rating questions, our Gemini AI instantly crafts an authentic, glowing 5-star review tailored to your store.
+              <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: 1.65, margin: 0 }}>
+                Customers tap 1–2 quick chips for what they liked. KindlyRate generates an authentic, editable 3–5 line review mentioning real service keywords.
               </p>
-              <div style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '8px 12px', fontSize: '12px', color: '#0f172a', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <Sparkles size={14} color="#ea580c" />
-                <span>1-Tap Copy · Natural human tone</span>
-              </div>
             </div>
 
-            {/* Step 3 */}
-            <div style={{ background: '#f8fafc', border: '1.5px solid #e2e8f0', borderRadius: '16px', padding: '26px 22px', position: 'relative' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '42px', height: '42px', borderRadius: '12px', background: '#dcfce7', color: '#15803d', fontWeight: 800, fontSize: '18px', marginBottom: '16px' }}>
-                3
-              </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
-                1-Tap Post &amp; Private Shield
+            <div style={{ background: 'var(--background)', border: '1px solid var(--border)', borderRadius: '14px', padding: '26px' }}>
+              <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--primary)', marginBottom: '12px' }}>STEP 03</div>
+              <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: '18px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
+                Direct Maps Post + Private Recovery
               </h3>
-              <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.6, marginBottom: '14px' }}>
-                Happy reviews post directly to Google Maps, pushing your business to #1 on search and driving more walk-ins. Critical ratings (1-3★) stay 100% private with you so your public score never drops.
+              <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: 1.65, margin: 0 }}>
+                Happy 4–5 star ratings copy cleanly and jump straight into Google Maps. Dissatisfied 1–3 star feedback alerts your manager privately to resolve immediately.
               </p>
-              <div style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '8px 12px', fontSize: '12px', color: '#15803d', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <ShieldCheck size={14} color="#15803d" />
-                <span>100% Google Maps Policy Compliant</span>
-              </div>
             </div>
-          </div>
-
-          {/* Flow Banner CTA */}
-          <div
-            style={{
-              background: 'linear-gradient(135deg, #fff7ed 0%, #fffbf5 100%)',
-              border: '1.5px solid #fed7aa',
-              borderRadius: '16px',
-              padding: '24px 28px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '16px',
-              boxShadow: '0 4px 14px rgba(154, 64, 24, 0.06)',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: '17px', fontWeight: 800, color: '#9a3412', marginBottom: '3px' }}>
-                Ready to turn happy customers into #1 Google rankings?
-              </div>
-              <div style={{ fontSize: '13.5px', color: '#7c2d12' }}>
-                Fast 15-second setup. You don't need your Google link right now — start free today with no credit card required.
-              </div>
-            </div>
-
-            <button
-              className="btn btn-primary btn-lg"
-              onClick={onStartOnboarding}
-              style={{
-                padding: '12px 26px',
-                fontSize: '15px',
-                fontWeight: 800,
-                borderRadius: '10px',
-                boxShadow: '0 4px 12px rgba(154, 64, 24, 0.3)',
-                whiteSpace: 'nowrap',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
-              <Zap size={16} />
-              <span>Start Free in 10 Seconds →</span>
-            </button>
           </div>
         </div>
       </section>
 
       {/* ======================================================== */}
-      {/* SECTION 2: LIVE REVIEWS MOVING LEFT TO RIGHT (ANIMATED)  */}
+      {/* INTERACTIVE INDUSTRY USE CASES (NO 8-BOX TEMPLATE CLUTTER)*/}
       {/* ======================================================== */}
-      <section id="testimonials" style={{ padding: '64px 0 54px', background: 'var(--surface)', borderTop: '1px solid var(--border-light)', borderBottom: '1px solid var(--border-light)', overflow: 'hidden' }}>
-        <div className="desktop-container" style={{ maxWidth: '1280px', marginBottom: '24px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '16px' }}>
+      <section style={{ padding: '72px 0', background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border)' }}>
+        <div className="landing-section-wrap">
+          <div style={{ maxWidth: '640px', marginBottom: '28px' }}>
+            <h2 className="serif" style={{ fontSize: 'clamp(26px, 4vw, 34px)', fontWeight: 700, color: '#0f172a', marginBottom: '10px' }}>
+              Tailored prompts for every storefront
+            </h2>
+            <p style={{ fontSize: '15.5px', color: 'var(--text-muted)', margin: 0, lineHeight: 1.6 }}>
+              Select your business category to see where stands convert best and what keywords lift your Google Maps rank.
+            </p>
+          </div>
+
+          {/* Industry Tab Switcher */}
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '24px' }}>
+            {(
+              [
+                { id: 'restaurants' as IndustryKey, label: 'Restaurants & Cafes', Icon: Utensils },
+                { id: 'clinics' as IndustryKey, label: 'Clinics & Dental', Icon: Stethoscope },
+                { id: 'salons' as IndustryKey, label: 'Salons & Spas', Icon: Scissors },
+                { id: 'retail' as IndustryKey, label: 'Retail & Showrooms', Icon: ShoppingBag },
+              ]
+            ).map(({ id, label, Icon }) => {
+              const active = activeIndustry === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveIndustry(id)}
+                  className={`btn ${active ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{ fontSize: '13.5px', padding: '9px 16px', display: 'inline-flex', alignItems: 'center', gap: '7px' }}
+                >
+                  <Icon size={15} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Industry Spotlight Card */}
+          <div className="card hero-split-grid" style={{ padding: 'clamp(20px, 4vw, 34px)', gap: '32px' }}>
             <div>
-              <span className="badge badge-primary" style={{ marginBottom: '8px' }}>
-                Trusted by 876+ Businesses · 1.2M+ Real Reviews Generated
-              </span>
-              <h2 className="serif" style={{ fontSize: 'clamp(24px, 4vw, 36px)', fontWeight: 700, letterSpacing: '-0.01em', marginTop: '6px' }}>
-                "Ranked #1 on Google, Revenue Doubled, and ₹40,000 Saved in Ad Spend"
-              </h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '15px', marginTop: '4px' }}>
-                Authentic 5-star reviews and verified ROI from 876+ business owners across restaurants, clinics, salons, and retail stores nationwide.
+              <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--primary)', marginBottom: '8px' }}>
+                {industry.statLabel} · {industry.statValue}
+              </div>
+              <h3 className="serif" style={{ fontSize: 'clamp(22px, 3.5vw, 28px)', fontWeight: 700, color: '#0f172a', marginBottom: '12px' }}>
+                {industry.headline}
+              </h3>
+              <p style={{ fontSize: '15px', color: 'var(--text-muted)', lineHeight: 1.65, marginBottom: '18px' }}>
+                {industry.summary}
               </p>
+              <div style={{ fontSize: '13.5px', color: '#0f172a', marginBottom: '20px' }}>
+                <strong>Recommended counter spot:</strong> {industry.placement}
+              </div>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <a
+                  href={industry.slug}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goSolution(industry.slug);
+                  }}
+                  className="btn btn-secondary"
+                  style={{ fontSize: '13.5px', padding: '9px 16px' }}
+                >
+                  Explore {industry.label} Solution <ArrowRight size={14} />
+                </a>
+                <button
+                  type="button"
+                  onClick={onStartOnboarding}
+                  className="btn btn-primary"
+                  style={{ fontSize: '13.5px', padding: '9px 16px' }}
+                >
+                  Start ₹79 Trial
+                </button>
+              </div>
             </div>
 
-            {/* Interactive Moving Stream Controls */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span className="stat-pill stat-pill-neutral" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--success)' }} />
-                <span>Live Reviews Stream</span>
-              </span>
+            <div style={{ background: 'var(--background)', border: '1px solid var(--border)', borderRadius: '14px', padding: '20px' }}>
+              <div style={{ fontSize: '11.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-subtle)', marginBottom: '10px' }}>
+                Example Google Review Tags
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '16px' }}>
+                {industry.tags.map((t) => (
+                  <span key={t} className="stat-pill stat-pill-primary" style={{ fontSize: '12px', padding: '4px 10px' }}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+              <div style={{ display: 'flex', gap: '2px', marginBottom: '8px' }}>
+                {[...Array(5)].map((_, i) => (
+                  <StarIcon key={i} size={15} color="#d97706" />
+                ))}
+              </div>
+              <p style={{ fontSize: '14px', color: '#1e293b', lineHeight: 1.6, margin: 0, fontStyle: 'italic' }}>
+                {industry.sampleReview}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
+      {/* ======================================================== */}
+      {/* MERCHANT STORIES & CLEAN COMPARISON TABLE                */}
+      {/* ======================================================== */}
+      <section id="testimonials" style={{ padding: '72px 0', background: '#ffffff', borderBottom: '1px solid var(--border)', overflow: 'hidden' }}>
+        <div className="landing-section-wrap" style={{ marginBottom: '28px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '14px' }}>
+            <div>
+              <h2 className="serif" style={{ fontSize: 'clamp(24px, 4vw, 34px)', fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>
+                Measured results from real storefronts
+              </h2>
+              <p style={{ color: 'var(--text-muted)', fontSize: '15px', margin: 0 }}>
+                Stories from restaurants, clinics, salons, and retail merchants across India.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
               <button
+                type="button"
                 className="btn btn-secondary"
                 onClick={() => setIsPaused(!isPaused)}
-                style={{ fontSize: '12.5px', padding: '6px 14px' }}
-                title="Pause or Resume moving track"
+                style={{ fontSize: '12.5px', padding: '7px 14px', minHeight: '36px' }}
               >
-                {isPaused ? 'Play Stream' : 'Pause Stream'}
+                {isPaused ? 'Resume' : 'Pause'}
               </button>
-
               <button
-                className="btn btn-outline"
+                type="button"
+                className="btn btn-secondary"
                 onClick={() => setIsFast(!isFast)}
-                style={{ fontSize: '12.5px', padding: '6px 12px' }}
-                title="Toggle stream velocity"
+                style={{ fontSize: '12.5px', padding: '7px 12px', minHeight: '36px' }}
               >
-                {isFast ? '1x Normal' : '2x Speed'}
+                {isFast ? '1x Speed' : '2x Speed'}
               </button>
             </div>
           </div>
         </div>
 
-        {/* THE LEFT-TO-RIGHT ANIMATED CONTINUOUS MARQUEE TRACK */}
         <div className="reviews-marquee-container">
           <div className={`reviews-marquee-track ${isPaused ? 'paused' : ''} ${isFast ? 'fast' : ''}`}>
             {[...movingReviews, ...movingReviews].map((r, idx) => (
               <div key={idx} className="moving-review-card">
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                    <span className={`stat-pill ${r.pillClass}`} style={{ fontSize: '11.5px', fontWeight: 700 }}>
+                    <span className="stat-pill stat-pill-primary" style={{ fontSize: '11.5px' }}>
                       {r.badge}
                     </span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <GoogleLogo size={13} />
-                      <div style={{ color: 'var(--star-active)', fontSize: '13px' }}>★★★★★</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                      {[...Array(5)].map((_, sIdx) => (
+                        <StarIcon key={sIdx} size={13} color="#d97706" />
+                      ))}
                     </div>
                   </div>
-
-                  <h3 className="serif" style={{ fontSize: '17px', fontWeight: 700, marginBottom: '10px', color: '#1e1b19', lineHeight: 1.35 }}>
+                  <h3 className="serif" style={{ fontSize: '17px', fontWeight: 700, marginBottom: '10px', color: '#0f172a', lineHeight: 1.35 }}>
                     {r.title}
                   </h3>
-
-                  <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '16px' }}>
+                  <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '16px' }}>
                     {r.text}
                   </p>
                 </div>
-
-                <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <div
                     style={{
-                      width: '40px',
-                      height: '40px',
+                      width: '36px',
+                      height: '36px',
                       borderRadius: '50%',
                       background: r.avatarBg,
                       color: '#ffffff',
@@ -951,20 +1132,15 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontWeight: 700,
-                      fontSize: '14px',
+                      fontSize: '13px',
                       flexShrink: 0,
                     }}
                   >
                     {r.initials}
                   </div>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: '13.5px', lineHeight: 1.2 }}>{r.author}</div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      {r.business}
-                    </div>
-                    <div style={{ fontSize: '10.5px', color: 'var(--success)', fontWeight: 600, marginTop: '2px' }}>
-                      {r.highlight}
-                    </div>
+                    <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#0f172a' }}>{r.author}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-subtle)' }}>{r.business}</div>
                   </div>
                 </div>
               </div>
@@ -972,615 +1148,485 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
           </div>
         </div>
 
-        {/* Transformation Matrix: BEFORE VS AFTER KINDLYRATE */}
-        <div className="desktop-container" style={{ maxWidth: '1280px', marginTop: '36px' }}>
-          <div
-            style={{
-              background: 'linear-gradient(135deg, #18181b 0%, #27272a 100%)',
-              borderRadius: 'var(--radius-lg)',
-              padding: '36px 32px',
-              color: '#f8fafc',
-              boxShadow: '0 12px 32px rgba(0,0,0,0.15)',
-            }}
-          >
-            <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-              <span className="stat-pill" style={{ background: 'rgba(56, 189, 248, 0.2)', color: '#38bdf8', marginBottom: '8px' }}>
-                The Growth Transformation
-              </span>
-              <h3 className="serif" style={{ fontSize: '26px', fontWeight: 700, color: '#ffffff', marginTop: '4px' }}>
-                Your Business Before vs After KindlyRate
+        {/* Clean High-Contrast Comparison Table (Replacing AI dark neon cards) */}
+        <div className="landing-section-wrap" style={{ marginTop: '40px' }}>
+          <div style={{ background: 'var(--background)', border: '1px solid var(--border)', borderRadius: '16px', overflow: 'hidden' }}>
+            <div style={{ padding: '22px 24px', borderBottom: '1px solid var(--border)', background: '#ffffff' }}>
+              <h3 className="serif" style={{ fontSize: '22px', fontWeight: 700, color: '#0f172a', margin: 0 }}>
+                KindlyRate Smart Stands vs. Asking Over SMS / Static QR Links
               </h3>
             </div>
-
-            <div className="transformation-grid">
-              {/* Before Column */}
-              <div
-                style={{
-                  background: 'rgba(239, 68, 68, 0.08)',
-                  border: '1px solid rgba(239, 68, 68, 0.25)',
-                  borderRadius: '12px',
-                  padding: '24px',
-                }}
-              >
-                <div style={{ fontSize: '16px', fontWeight: 700, color: '#fca5a5', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <XCircle size={18} color="#f87171" /> Without KindlyRate (The Old Painful Way)
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px', color: '#cbd5e1' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <AlertTriangle size={15} color="#f87171" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div><strong>Stuck at 3.3 ★ - 3.8 ★:</strong> Happy customers leave quietly; only angry customers post rants online.</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <AlertTriangle size={15} color="#f87171" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div><strong>Ranked #10 to #15 on Maps:</strong> Buried beneath local competitors; invisible to walk-in shoppers.</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <AlertTriangle size={15} color="#f87171" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div><strong>₹30,000+ Wasted on Ads:</strong> Paying high ad costs and agency retainers with zero permanent gain.</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <AlertTriangle size={15} color="#f87171" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div><strong>Lost Margins to Aggregators:</strong> Giving away 25-30% commissions on deliveries and listings.</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <AlertTriangle size={15} color="#f87171" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div><strong>Unshielded Bad Reviews:</strong> Minor delays turn into permanent 1-star public damage.</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* After Column */}
-              <div
-                style={{
-                  background: 'rgba(34, 197, 94, 0.08)',
-                  border: '1px solid rgba(34, 197, 94, 0.3)',
-                  borderRadius: '12px',
-                  padding: '24px',
-                }}
-              >
-                <div style={{ fontSize: '16px', fontWeight: 700, color: '#86efac', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <CheckCircle2 size={18} color="#4ade80" /> With KindlyRate Growth Engine
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px', color: '#f8fafc' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <Sparkles size={15} color="#4ade80" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div><strong>Surged to 4.8 ★ - 4.9 ★:</strong> AI drafts detailed 5-star reviews highlighting signature products and services.</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <Award size={15} color="#4ade80" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div><strong>#1 Leader on Google Local 3-Pack:</strong> Dominates local Maps searches and captures 45%+ foot traffic.</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <TrendingUp size={15} color="#4ade80" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div><strong>₹0 Spent on Ads:</strong> Review velocity acts as an organic, permanent customer engine.</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <Store size={15} color="#4ade80" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div><strong>+₹1,80,000 Walk-In & Customer Revenue:</strong> Filling stores and businesses with high-margin direct customers.</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <ShieldCheck size={15} color="#4ade80" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div><strong>100% Reputation Shield:</strong> 1-star ratings intercepted to manager WhatsApp instantly!</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div style={{ textAlign: 'center', marginTop: '28px' }}>
-              <button
-                className="btn btn-primary"
-                onClick={onStartOnboarding}
-                style={{ padding: '12px 28px', fontSize: '15px', fontWeight: 700 }}
-              >
-                Take Your Business to #1 Today →
-              </button>
+            <div className="comparison-table-wrap">
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px', textAlign: 'left', minWidth: '560px' }}>
+                <thead>
+                  <tr style={{ background: 'var(--surface-container)', borderBottom: '1px solid var(--border)' }}>
+                    <th style={{ padding: '14px 20px', color: '#0f172a', fontWeight: 700 }}>Capability</th>
+                    <th style={{ padding: '14px 20px', color: 'var(--text-muted)', fontWeight: 600 }}>SMS Blasts / Static QR Sticker</th>
+                    <th style={{ padding: '14px 20px', color: 'var(--primary)', fontWeight: 700 }}>KindlyRate Platform</th>
+                  </tr>
+                </thead>
+                <tbody style={{ background: '#ffffff' }}>
+                  <tr style={{ borderBottom: '1px solid var(--border-light)' }}>
+                    <td style={{ padding: '14px 20px', fontWeight: 600 }}>Conversion rate at checkout</td>
+                    <td style={{ padding: '14px 20px', color: 'var(--text-muted)' }}>0.6% – 3% (forgotten or DND blocked)</td>
+                    <td style={{ padding: '14px 20px', color: '#0f172a', fontWeight: 700 }}>Up to 48% on-counter capture</td>
+                  </tr>
+                  <tr style={{ borderBottom: '1px solid var(--border-light)' }}>
+                    <td style={{ padding: '14px 20px', fontWeight: 600 }}>Customer typing effort</td>
+                    <td style={{ padding: '14px 20px', color: 'var(--text-muted)' }}>Stares at empty Google text box</td>
+                    <td style={{ padding: '14px 20px', color: '#0f172a', fontWeight: 700 }}>2 quick taps generate natural draft</td>
+                  </tr>
+                  <tr style={{ borderBottom: '1px solid var(--border-light)' }}>
+                    <td style={{ padding: '14px 20px', fontWeight: 600 }}>Unhappy 1–3 star guests</td>
+                    <td style={{ padding: '14px 20px', color: 'var(--text-muted)' }}>Go straight onto your public profile</td>
+                    <td style={{ padding: '14px 20px', color: '#0f172a', fontWeight: 700 }}>Alert manager privately on site first</td>
+                  </tr>
+                  <tr>
+                    <td style={{ padding: '14px 20px', fontWeight: 600 }}>Local SEO service keywords</td>
+                    <td style={{ padding: '14px 20px', color: 'var(--text-muted)' }}>Often empty or 2-word "good service"</td>
+                    <td style={{ padding: '14px 20px', color: '#0f172a', fontWeight: 700 }}>Prompts highlight specific services</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Categories Showcase */}
-      <section style={{ background: 'var(--surface-container)', padding: '60px 20px', borderBottom: '1px solid var(--border)' }}>
-        <div className="desktop-container" style={{ textAlign: 'center', maxWidth: '1280px' }}>
-          <h2 className="serif" style={{ fontSize: '32px', marginBottom: '12px' }}>
-            Built for Every Business Category
-          </h2>
-          <p style={{ color: 'var(--text-muted)', marginBottom: '36px' }}>
-            Dynamic, category-tailored rating criteria that adapt to how your customers experience your business.
-          </p>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-            {[
-              { title: 'Food & Hospitality', desc: 'Fine Dine, Bistros, Cafés, Rooftops, Bakeries, Food Trucks, Pubs', icon: <Utensils size={26} color="var(--primary)" /> },
-              { title: 'Retail & Stores', desc: 'Supermarkets, Boutiques, Electronics, Jewellery', icon: <ShoppingBag size={26} color="var(--primary)" /> },
-              { title: 'Personal Services', desc: 'Salons, Barbers, Spas, Car Washes, Studios', icon: <Scissors size={26} color="var(--primary)" /> },
-              { title: 'Health & Wellness', desc: 'Clinics, Dental Centers, Gyms, Yoga, Diagnostic', icon: <Stethoscope size={26} color="var(--primary)" /> },
-              { title: 'Education & Academies', desc: 'Coaching, Music, Dance, Training Institutes', icon: <GraduationCap size={26} color="var(--primary)" /> },
-              { title: 'Entertainment & Venues', desc: 'Cinemas, Gaming Centers, Event Companies', icon: <Ticket size={26} color="var(--primary)" /> },
-              { title: 'Professional Services', desc: 'Lawyers, Accountants, Architects, IT Agencies', icon: <Briefcase size={26} color="var(--primary)" /> },
-              { title: 'Custom Businesses', desc: 'Any specialized or unique local service', icon: <Sparkles size={26} color="var(--primary)" /> },
-            ].map((cat, idx) => (
-              <div key={idx} className="card" style={{ textAlign: 'left', padding: '20px' }}>
-                <div style={{ marginBottom: '10px' }}>{cat.icon}</div>
-                <h3 className="serif" style={{ fontSize: '18px', marginBottom: '6px' }}>{cat.title}</h3>
-                <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{cat.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Section (Aligned Grid) */}
-      <section id="pricing" style={{ padding: '80px 20px' }}>
-        <div className="desktop-container" style={{ textAlign: 'center', maxWidth: '1080px' }}>
-          <div style={{ display: 'inline-block', marginBottom: '14px' }}>
-            <span className="stat-pill stat-pill-primary" style={{ fontSize: '13px', padding: '6px 16px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <Zap size={14} /> ₹79 Starter Trial Offer
+      {/* ======================================================== */}
+      {/* PRICING: 3 BALANCED PACKS + ENTERPRISE HORIZONTAL BAR    */}
+      {/* ======================================================== */}
+      <section id="pricing" style={{ padding: '72px 0', background: 'var(--bg-canvas)', borderBottom: '1px solid var(--border)' }}>
+        <div className="landing-section-wrap" style={{ maxWidth: '1120px' }}>
+          <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 40px' }}>
+            <span className="badge badge-primary" style={{ marginBottom: '10px' }}>
+              ₹79 30-Day Trial Available
             </span>
+            <h2 className="serif" style={{ fontSize: 'clamp(28px, 4.5vw, 38px)', fontWeight: 700, color: '#0f172a', marginBottom: '10px' }}>
+              Simple, transparent monthly packs
+            </h2>
+            <p style={{ color: 'var(--text-muted)', fontSize: '15.5px', margin: 0 }}>
+              Start small to test conversion at one counter or deploy across multiple registers. Upgrade or cancel anytime.
+            </p>
           </div>
-          <h2 className="serif" style={{ fontSize: '38px', marginBottom: '12px' }}>Simple, High-ROI Subscription Packs</h2>
-          <p style={{ color: 'var(--text-muted)', marginBottom: '40px', maxWidth: '640px', margin: '0 auto 40px' }}>
-            Get started with our ₹79 Testing Pack trial offer or choose a high-growth tier. Enjoy exclusive promotional rates across all packs.
-          </p>
 
-          <div className="pricing-grid">
-            {/* Testing Pack */}
+          <div className="pricing-grid" style={{ marginBottom: '28px' }}>
+            {/* Pack 1: Testing Pack */}
             {(() => {
               const dur = landingPlanDurations.starter || 1;
               const price = dur === 3 ? 229 : dur === 6 ? 449 : dur === 12 ? 790 : 79;
               const reg = dur === 3 ? 999 : dur === 6 ? 1999 : dur === 12 ? 3999 : 499;
-              const sub = dur === 3 ? 'for 3 mos (₹76/mo)' : dur === 6 ? 'for 6 mos (₹75/mo)' : dur === 12 ? 'for 1 yr (₹66/mo)' : '/month';
-              const reviews = dur === 3 ? '300 Total AI reviews (Quarterly)' : dur === 6 ? '600 Total AI reviews (Semi-Annual)' : dur === 12 ? '1,200 Total AI reviews (1-Year Pass)' : '100 AI reviews / month';
-              const tag = dur === 12 ? '2 Months Free Applied' : dur === 3 ? 'Quarterly Pack' : dur === 6 ? 'Semi-Annual Pack' : '₹79 First Month Offer (Reg. ₹499)';
+              const sub = dur === 3 ? 'for 3 mos' : dur === 6 ? 'for 6 mos' : dur === 12 ? 'for 1 yr (2 mos free)' : '/month';
+              const reviews = dur === 3 ? '300 AI reviews (3 mos)' : dur === 6 ? '600 AI reviews (6 mos)' : dur === 12 ? '1,200 AI reviews (1 yr)' : '100 AI reviews / month';
 
               return (
-                <div className="card" style={{ padding: '32px 24px', textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
-                  {/* Header with Title and Month Duration Selector in Right Upper Container */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '18px' }}>Testing Pack</div>
-                      <div style={{ fontSize: '12px', color: 'var(--primary)', fontWeight: 600, marginTop: '2px' }}>
-                        {tag}
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '3px' }}>
-                      <span style={{ fontSize: '9.5px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.4px' }}>
-                        Select Months
-                      </span>
-                      <div style={{ display: 'inline-flex', background: 'var(--surface-container)', padding: '2px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-                        {[
-                          { m: 1 as const, lbl: '1M' },
-                          { m: 3 as const, lbl: '3M' },
-                          { m: 6 as const, lbl: '6M' },
-                          { m: 12 as const, lbl: '1Y Free' },
-                        ].map((tab) => (
-                          <button
-                            key={tab.m}
-                            type="button"
-                            onClick={() => setLandingPlanDurations((prev) => ({ ...prev, starter: tab.m }))}
-                            style={{
-                              background: dur === tab.m ? 'var(--primary)' : 'transparent',
-                              color: dur === tab.m ? '#ffffff' : 'var(--text)',
-                              border: 'none',
-                              borderRadius: '6px',
-                              fontSize: '11px',
-                              fontWeight: dur === tab.m ? 700 : 500,
-                              padding: '3px 7px',
-                              cursor: 'pointer',
-                              transition: 'all 0.15s ease',
-                            }}
-                            title={tab.m === 12 ? '1 Year Plan: 2 Months Free Discount!' : `${tab.m} Months`}
-                          >
-                            {tab.lbl}
-                          </button>
-                        ))}
-                      </div>
+                <div className="card" style={{ padding: '28px 24px', textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                    <div style={{ fontWeight: 700, fontSize: '18px' }}>Testing Pack</div>
+                    <div style={{ display: 'inline-flex', background: 'var(--surface-container)', padding: '2px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+                      {[
+                        { m: 1 as const, lbl: '1M' },
+                        { m: 3 as const, lbl: '3M' },
+                        { m: 6 as const, lbl: '6M' },
+                        { m: 12 as const, lbl: '1Y' },
+                      ].map((tab) => (
+                        <button
+                          key={tab.m}
+                          type="button"
+                          onClick={() => setLandingPlanDurations((prev) => ({ ...prev, starter: tab.m }))}
+                          style={{
+                            background: dur === tab.m ? 'var(--primary)' : 'transparent',
+                            color: dur === tab.m ? '#ffffff' : 'var(--text-muted)',
+                            border: 'none',
+                            borderRadius: '6px',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            padding: '4px 8px',
+                            cursor: 'pointer',
+                            minHeight: 'auto',
+                          }}
+                        >
+                          {tab.lbl}
+                        </button>
+                      ))}
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '14px 0 6px' }}>
-                    <span style={{ fontSize: '36px', fontWeight: 800, color: 'var(--primary)' }}>₹{price}</span>
-                    <span style={{ fontSize: '17px', color: 'var(--text-muted)', textDecoration: 'line-through' }}>₹{reg}</span>
-                    <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-muted)' }}>{sub}</span>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '8px' }}>
+                    <span className="kpi-value" style={{ fontSize: '36px', fontWeight: 800, color: '#0f172a' }}>₹{price}</span>
+                    <span style={{ fontSize: '16px', color: 'var(--text-subtle)', textDecoration: 'line-through' }}>₹{reg}</span>
+                    <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{sub}</span>
                   </div>
-
-                  {dur === 12 && (
-                    <div style={{ fontSize: '11.5px', color: '#166534', background: '#dcfce7', border: '1px solid #86efac', padding: '6px 10px', borderRadius: '6px', marginBottom: '12px', fontWeight: 600 }}>
-                      1-Year Pass: 2 Months Free Discount Applied!
-                    </div>
-                  )}
-
-                  <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>Ideal for testing review acceleration in your outlet</p>
-                  <ul style={{ listStyle: 'none', fontSize: '13.5px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px', flex: 1 }}>
-                    <li style={{ color: 'var(--text)', fontWeight: 600 }}>✓ {reviews}</li>
-                    <li>✓ 2 Smart Table QR Codes</li>
-                    <li>✓ Category question customization</li>
-                    <li>✓ Scan & copy funnel analytics</li>
-                    <li>✓ Standard Reputation Shield</li>
+                  <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '18px' }}>Test counter review capture on your primary desk.</p>
+                  <ul style={{ listStyle: 'none', fontSize: '13.5px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '26px', flex: 1 }}>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center', fontWeight: 600 }}><Check size={15} color="var(--success)" /> {reviews}</li>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><Check size={15} color="var(--success)" /> 2 Smart Counter QR Stands</li>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><Check size={15} color="var(--success)" /> Printable stand studio PDFs</li>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><Check size={15} color="var(--success)" /> Standard Reputation Shield</li>
                   </ul>
-                  <button className="btn btn-outline btn-block" onClick={onStartOnboarding}>
-                    Start ₹79 Trial Pack →
+                  <button type="button" className="btn btn-outline btn-block" onClick={onStartOnboarding}>
+                    Start ₹79 Trial
                   </button>
                 </div>
               );
             })()}
 
-            {/* Growth Pack */}
+            {/* Pack 2: Growth Pack */}
             {(() => {
               const dur = landingPlanDurations.growth || 1;
               const price = dur === 3 ? 429 : dur === 6 ? 849 : dur === 12 ? 1490 : 149;
               const reg = dur === 3 ? 1999 : dur === 6 ? 3499 : dur === 12 ? 5999 : 999;
-              const sub = dur === 3 ? 'for 3 mos (₹143/mo)' : dur === 6 ? 'for 6 mos (₹142/mo)' : dur === 12 ? 'for 1 yr (₹124/mo)' : '/month';
-              const reviews = dur === 3 ? '1,500 Total AI reviews (Quarterly)' : dur === 6 ? '3,000 Total AI reviews (Semi-Annual)' : dur === 12 ? '6,000 Total AI reviews (1-Year Pass)' : '500 AI reviews / month';
-              const tag = dur === 12 ? '2 Months Free Applied' : dur === 3 ? 'Quarterly Pack' : dur === 6 ? 'Semi-Annual Pack' : '₹149 First Month Offer (Reg. ₹999)';
+              const sub = dur === 3 ? 'for 3 mos' : dur === 6 ? 'for 6 mos' : dur === 12 ? 'for 1 yr (2 mos free)' : '/month';
+              const reviews = dur === 3 ? '1,500 AI reviews (3 mos)' : dur === 6 ? '3,000 AI reviews (6 mos)' : dur === 12 ? '6,000 AI reviews (1 yr)' : '500 AI reviews / month';
 
               return (
-                <div className="card" style={{ padding: '32px 24px', textAlign: 'left', border: '2px solid var(--primary)', position: 'relative', display: 'flex', flexDirection: 'column', boxShadow: '0 8px 30px rgba(154, 64, 24, 0.12)' }}>
-                  <div style={{ position: 'absolute', top: '-13px', left: '20px' }}>
-                    <span className="badge badge-primary" style={{ padding: '4px 14px', fontSize: '11.5px' }}>Most Popular</span>
+                <div className="card" style={{ padding: '28px 24px', textAlign: 'left', border: '2px solid var(--primary)', position: 'relative', display: 'flex', flexDirection: 'column', boxShadow: '0 8px 24px rgba(194, 65, 12, 0.1)' }}>
+                  <div style={{ position: 'absolute', top: '-12px', left: '20px' }}>
+                    <span className="badge badge-primary" style={{ background: 'var(--primary)', color: '#ffffff' }}>Most Popular</span>
                   </div>
 
-                  {/* Header with Title and Month Duration Selector in Right Upper Container */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '18px' }}>Growth Pack</div>
-                      <div style={{ fontSize: '12px', color: 'var(--primary)', fontWeight: 600, marginTop: '2px' }}>
-                        {tag}
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '3px' }}>
-                      <span style={{ fontSize: '9.5px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.4px' }}>
-                        Select Months
-                      </span>
-                      <div style={{ display: 'inline-flex', background: 'var(--surface-container)', padding: '2px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-                        {[
-                          { m: 1 as const, lbl: '1M' },
-                          { m: 3 as const, lbl: '3M' },
-                          { m: 6 as const, lbl: '6M' },
-                          { m: 12 as const, lbl: '1Y Free' },
-                        ].map((tab) => (
-                          <button
-                            key={tab.m}
-                            type="button"
-                            onClick={() => setLandingPlanDurations((prev) => ({ ...prev, growth: tab.m }))}
-                            style={{
-                              background: dur === tab.m ? 'var(--primary)' : 'transparent',
-                              color: dur === tab.m ? '#ffffff' : 'var(--text)',
-                              border: 'none',
-                              borderRadius: '6px',
-                              fontSize: '11px',
-                              fontWeight: dur === tab.m ? 700 : 500,
-                              padding: '3px 7px',
-                              cursor: 'pointer',
-                              transition: 'all 0.15s ease',
-                            }}
-                            title={tab.m === 12 ? '1 Year Plan: 2 Months Free Discount!' : `${tab.m} Months`}
-                          >
-                            {tab.lbl}
-                          </button>
-                        ))}
-                      </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                    <div style={{ fontWeight: 700, fontSize: '18px' }}>Growth Pack</div>
+                    <div style={{ display: 'inline-flex', background: 'var(--surface-container)', padding: '2px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+                      {[
+                        { m: 1 as const, lbl: '1M' },
+                        { m: 3 as const, lbl: '3M' },
+                        { m: 6 as const, lbl: '6M' },
+                        { m: 12 as const, lbl: '1Y' },
+                      ].map((tab) => (
+                        <button
+                          key={tab.m}
+                          type="button"
+                          onClick={() => setLandingPlanDurations((prev) => ({ ...prev, growth: tab.m }))}
+                          style={{
+                            background: dur === tab.m ? 'var(--primary)' : 'transparent',
+                            color: dur === tab.m ? '#ffffff' : 'var(--text-muted)',
+                            border: 'none',
+                            borderRadius: '6px',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            padding: '4px 8px',
+                            cursor: 'pointer',
+                            minHeight: 'auto',
+                          }}
+                        >
+                          {tab.lbl}
+                        </button>
+                      ))}
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '14px 0 6px' }}>
-                    <span style={{ fontSize: '36px', fontWeight: 800, color: 'var(--primary)' }}>₹{price}</span>
-                    <span style={{ fontSize: '17px', color: 'var(--text-muted)', textDecoration: 'line-through' }}>₹{reg}</span>
-                    <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-muted)' }}>{sub}</span>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '8px' }}>
+                    <span className="kpi-value" style={{ fontSize: '36px', fontWeight: 800, color: 'var(--primary)' }}>₹{price}</span>
+                    <span style={{ fontSize: '16px', color: 'var(--text-subtle)', textDecoration: 'line-through' }}>₹{reg}</span>
+                    <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{sub}</span>
                   </div>
-
-                  {dur === 12 && (
-                    <div style={{ fontSize: '11.5px', color: '#166534', background: '#dcfce7', border: '1px solid #86efac', padding: '6px 10px', borderRadius: '6px', marginBottom: '12px', fontWeight: 600 }}>
-                      1-Year Pass: 2 Months Free Discount Applied!
-                    </div>
-                  )}
-
-                  <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>For active retail stores, clinics, salons &amp; businesses</p>
-                  <ul style={{ listStyle: 'none', fontSize: '13.5px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px', flex: 1 }}>
-                    <li style={{ color: 'var(--text)', fontWeight: 600 }}>✓ {reviews}</li>
-                    <li>✓ 5 Smart QR Stands (counters/desks/tables)</li>
-                    <li>✓ Full custom question &amp; keyword builder</li>
-                    <li>✓ Google Maps Rank Tracker &amp; Growth Heatmap</li>
-                    <li>✓ Service Diagnostics &amp; Staff Leaderboard</li>
-                    <li>✓ Maximum Defense Reputation Shield</li>
+                  <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '18px' }}>Built for busy retail outlets, salons, clinics, and restaurants.</p>
+                  <ul style={{ listStyle: 'none', fontSize: '13.5px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '26px', flex: 1 }}>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center', fontWeight: 600 }}><Check size={15} color="var(--success)" /> {reviews}</li>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><Check size={15} color="var(--success)" /> 5 Smart Counter &amp; Table Stands</li>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><Check size={15} color="var(--success)" /> Custom keyword SEO prompt tags</li>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><Check size={15} color="var(--success)" /> Google Maps rank &amp; staff tracking</li>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><Check size={15} color="var(--success)" /> Private WhatsApp complaint shield</li>
                   </ul>
-                  <button className="btn btn-primary btn-block" onClick={onStartOnboarding}>
-                    Get Growth Pack →
+                  <button type="button" className="btn btn-primary btn-block" onClick={onStartOnboarding}>
+                    Choose Growth Pack <ArrowRight size={15} />
                   </button>
                 </div>
               );
             })()}
 
-            {/* Scale / Pro Pack */}
+            {/* Pack 3: Scale Pro Pack */}
             {(() => {
               const dur = landingPlanDurations.pro || 1;
               const price = dur === 3 ? 699 : dur === 6 ? 1399 : dur === 12 ? 2490 : 249;
               const reg = dur === 3 ? 2999 : dur === 6 ? 4999 : dur === 12 ? 8999 : 1499;
-              const sub = dur === 3 ? 'for 3 mos (₹233/mo)' : dur === 6 ? 'for 6 mos (₹233/mo)' : dur === 12 ? 'for 1 yr (₹208/mo)' : '/month';
-              const reviews = dur === 3 ? '3,000 Total AI reviews (Quarterly)' : dur === 6 ? '6,000 Total AI reviews (Semi-Annual)' : dur === 12 ? '12,000 Total AI reviews (1-Year Pass)' : '1,000 AI reviews / month';
-              const tag = dur === 12 ? '2 Months Free Applied' : dur === 3 ? 'Quarterly Pack' : dur === 6 ? 'Semi-Annual Pack' : '₹249 First Month Offer (Reg. ₹1,499)';
+              const sub = dur === 3 ? 'for 3 mos' : dur === 6 ? 'for 6 mos' : dur === 12 ? 'for 1 yr (2 mos free)' : '/month';
+              const reviews = dur === 3 ? '3,000 AI reviews (3 mos)' : dur === 6 ? '6,000 AI reviews (6 mos)' : dur === 12 ? '12,000 AI reviews (1 yr)' : '1,000 AI reviews / month';
 
               return (
-                <div className="card" style={{ padding: '32px 24px', textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
-                  {/* Header with Title and Month Duration Selector in Right Upper Container */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '18px' }}>Scale / Pro Pack</div>
-                      <div style={{ fontSize: '12px', color: 'var(--primary)', fontWeight: 600, marginTop: '2px' }}>
-                        {tag}
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '3px' }}>
-                      <span style={{ fontSize: '9.5px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.4px' }}>
-                        Select Months
-                      </span>
-                      <div style={{ display: 'inline-flex', background: 'var(--surface-container)', padding: '2px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-                        {[
-                          { m: 1 as const, lbl: '1M' },
-                          { m: 3 as const, lbl: '3M' },
-                          { m: 6 as const, lbl: '6M' },
-                          { m: 12 as const, lbl: '1Y Free' },
-                        ].map((tab) => (
-                          <button
-                            key={tab.m}
-                            type="button"
-                            onClick={() => setLandingPlanDurations((prev) => ({ ...prev, pro: tab.m }))}
-                            style={{
-                              background: dur === tab.m ? 'var(--primary)' : 'transparent',
-                              color: dur === tab.m ? '#ffffff' : 'var(--text)',
-                              border: 'none',
-                              borderRadius: '6px',
-                              fontSize: '11px',
-                              fontWeight: dur === tab.m ? 700 : 500,
-                              padding: '3px 7px',
-                              cursor: 'pointer',
-                              transition: 'all 0.15s ease',
-                            }}
-                            title={tab.m === 12 ? '1 Year Plan: 2 Months Free Discount!' : `${tab.m} Months`}
-                          >
-                            {tab.lbl}
-                          </button>
-                        ))}
-                      </div>
+                <div className="card" style={{ padding: '28px 24px', textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                    <div style={{ fontWeight: 700, fontSize: '18px' }}>Scale / Pro Pack</div>
+                    <div style={{ display: 'inline-flex', background: 'var(--surface-container)', padding: '2px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+                      {[
+                        { m: 1 as const, lbl: '1M' },
+                        { m: 3 as const, lbl: '3M' },
+                        { m: 6 as const, lbl: '6M' },
+                        { m: 12 as const, lbl: '1Y' },
+                      ].map((tab) => (
+                        <button
+                          key={tab.m}
+                          type="button"
+                          onClick={() => setLandingPlanDurations((prev) => ({ ...prev, pro: tab.m }))}
+                          style={{
+                            background: dur === tab.m ? 'var(--primary)' : 'transparent',
+                            color: dur === tab.m ? '#ffffff' : 'var(--text-muted)',
+                            border: 'none',
+                            borderRadius: '6px',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            padding: '4px 8px',
+                            cursor: 'pointer',
+                            minHeight: 'auto',
+                          }}
+                        >
+                          {tab.lbl}
+                        </button>
+                      ))}
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '14px 0 6px' }}>
-                    <span style={{ fontSize: '36px', fontWeight: 800, color: 'var(--primary)' }}>₹{price}</span>
-                    <span style={{ fontSize: '17px', color: 'var(--text-muted)', textDecoration: 'line-through' }}>₹{reg}</span>
-                    <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-muted)' }}>{sub}</span>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '8px' }}>
+                    <span className="kpi-value" style={{ fontSize: '36px', fontWeight: 800, color: '#0f172a' }}>₹{price}</span>
+                    <span style={{ fontSize: '16px', color: 'var(--text-subtle)', textDecoration: 'line-through' }}>₹{reg}</span>
+                    <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{sub}</span>
                   </div>
-
-                  {dur === 12 && (
-                    <div style={{ fontSize: '11.5px', color: '#166534', background: '#dcfce7', border: '1px solid #86efac', padding: '6px 10px', borderRadius: '6px', marginBottom: '12px', fontWeight: 600 }}>
-                      1-Year Pass: 2 Months Free Discount Applied!
-                    </div>
-                  )}
-
-                  <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>For high-volume stores, multi-counter spaces &amp; growing branches</p>
-                  <ul style={{ listStyle: 'none', fontSize: '13.5px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px', flex: 1 }}>
-                    <li style={{ color: 'var(--text)', fontWeight: 600 }}>✓ {reviews}</li>
-                    <li>✓ 15 Smart QR Stands</li>
-                    <li>✓ Custom printable acrylic tent studio</li>
-                    <li>✓ Multi-staff RBAC &amp; Manager alerts</li>
-                    <li>✓ Anti-abuse spam prevention engine</li>
-                    <li>✓ Dedicated priority support &amp; SLA</li>
+                  <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '18px' }}>For high-footfall showrooms and multi-counter venues.</p>
+                  <ul style={{ listStyle: 'none', fontSize: '13.5px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '26px', flex: 1 }}>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center', fontWeight: 600 }}><Check size={15} color="var(--success)" /> {reviews}</li>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><Check size={15} color="var(--success)" /> 15 Smart Counter QR Stands</li>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><Check size={15} color="var(--success)" /> Staff manager role permissions</li>
+                    <li style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><Check size={15} color="var(--success)" /> Priority onboarding &amp; support</li>
                   </ul>
-                  <button className="btn btn-outline btn-block" onClick={onStartOnboarding}>
-                    Get Scale / Pro Pack →
+                  <button type="button" className="btn btn-outline btn-block" onClick={onStartOnboarding}>
+                    Choose Scale / Pro
                   </button>
                 </div>
               );
             })()}
+          </div>
 
-            {/* Custom Enterprise & Bespoke Software Pack */}
-            <div className="card" style={{ padding: '32px 24px', textAlign: 'left', display: 'flex', flexDirection: 'column', border: '1.5px solid #d97706', background: 'linear-gradient(180deg, #ffffff 0%, #fffdfa 100%)', position: 'relative' }}>
-              <div style={{ position: 'absolute', top: '-13px', left: '20px' }}>
-                <span className="badge badge-warning" style={{ padding: '4px 14px', fontSize: '11px', background: '#d97706', color: '#ffffff', fontWeight: 700 }}>
-                  Enterprise &amp; Custom
-                </span>
+          {/* Enterprise / Multi-Branch Horizontal Banner */}
+          <div
+            className="card"
+            style={{
+              padding: '24px 28px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '18px',
+              background: '#ffffff',
+            }}
+          >
+            <div style={{ maxWidth: '680px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--primary)', marginBottom: '4px' }}>
+                Multi-Location Franchises &amp; Custom POS Sync
               </div>
-
-              <div style={{ marginBottom: '8px' }}>
-                <div style={{ fontWeight: 700, fontSize: '18px', color: '#0f172a' }}>Custom / Bespoke Software</div>
-                <div style={{ fontSize: '12px', color: '#d97706', fontWeight: 600, marginTop: '2px' }}>
-                  Multi-Branch &amp; Custom Systems
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '14px 0 6px' }}>
-                <span style={{ fontSize: '32px', fontWeight: 800, color: '#d97706' }}>Custom Quote</span>
-                <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-muted)' }}>Tailored Project Scope</span>
-              </div>
-
-              <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                For multi-branch chains, franchise networks, clinics, and businesses requiring custom POS/ERP integration or delivery fleet software.
+              <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: '18px', fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>
+                Need stands for 10+ branches or custom billing integration (Tally, Zoho, SAP)?
+              </h3>
+              <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>
+                Get bulk laser-engraved wooden &amp; acrylic NFC stands, branch leaderboards, and dedicated regional alerts.
               </p>
-
-              <ul style={{ listStyle: 'none', fontSize: '13.5px', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px', flex: 1 }}>
-                <li style={{ color: 'var(--text)', fontWeight: 600 }}>✓ Unlimited Smart QR Stands across all locations</li>
-                <li>✓ Multi-branch centralized command dashboard</li>
-                <li>✓ Bespoke POS &amp; ERP sync (Tally, SAP, Marg, Zoho)</li>
-                <li>✓ In-house delivery fleet &amp; real-time dispatch</li>
-                <li>✓ Custom laser-engraved NFC &amp; wooden stands</li>
-                <li>✓ Dedicated Solutions Engineer &amp; 24/7 SLA</li>
-              </ul>
-
-              <button
-                className="btn btn-secondary btn-block"
-                onClick={() => setLegalModal('enterprise')}
-                style={{ background: '#d97706', borderColor: '#d97706', color: '#ffffff', fontWeight: 700 }}
-              >
-                Contact Sales / Request Custom Quote →
-              </button>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ======================================================== */}
-      {/* SECTION: FEATURED ARTICLES & GROWTH GUIDES               */}
-      {/* ======================================================== */}
-      <section id="blog" style={{ padding: '72px 20px', background: 'var(--bg-canvas)', borderTop: '1px solid var(--border)' }}>
-        <div className="desktop-container" style={{ maxWidth: '1080px', margin: '0 auto', textAlign: 'center' }}>
-          <div style={{ display: 'inline-block', marginBottom: '12px' }}>
-            <span className="stat-pill stat-pill-primary" style={{ fontSize: '12.5px', padding: '5px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <BookOpen size={13} /> Knowledge &amp; Field Studies
-            </span>
-          </div>
-          <h2 className="serif" style={{ fontSize: '36px', fontWeight: 700, marginBottom: '10px' }}>
-            Business Growth &amp; Google SEO Guides
-          </h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '15px', maxWidth: '640px', margin: '0 auto 36px' }}>
-            Actionable playbooks to optimize customer reviews, shield your rating, dominate Google Maps, and scale your business.
-          </p>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px', textAlign: 'left' }}>
-            {[
-              {
-                slug: 'how-to-dominate-google-maps-local-3-pack-rankings-2026',
-                title: 'The Definitive 2026 Guide to Dominating Google Maps Local 3-Pack Rankings',
-                category: 'LOCAL SEO MASTERY',
-                readTime: '15 min read',
-                excerpt: 'How review velocity, keyword density in reviews, recency, and proximity interact to propel retail shops, clinics, and service businesses to Rank #1 on Google Maps.',
-                tag: 'Google Maps 3-Pack',
-              },
-              {
-                slug: 'smart-nfc-qr-stands-vs-sms-whatsapp-review-requests',
-                title: 'Physical Smart NFC & QR Stands vs. SMS/WhatsApp Blasts: Why Tap-to-Review Converts at 48%',
-                category: 'CONVERSION OPTIMIZATION',
-                readTime: '13 min read',
-                excerpt: 'Analysis across 120,000 customer sessions: why physical on-premise review capture delivers 16x higher conversion than post-visit messages.',
-                tag: 'QR Stands & NFC',
-              },
-              {
-                slug: 'shielding-business-from-unfair-1-star-fake-reviews-legally',
-                title: 'The Complete Legal & Algorithmic Defense Guide: Protecting Against 1-Star Fake Reviews',
-                category: 'REPUTATION DEFENSE',
-                readTime: '16 min read',
-                excerpt: 'Navigating FTC regulations and Google policies while implementing proactive Reputation Shields that resolve customer complaints privately.',
-                tag: 'Negative Review Defense',
-              },
-              {
-                slug: 'keyword-injection-and-semantic-search-in-customer-reviews',
-                title: 'Keyword Injection & Semantic Search: How Specific Customer Mentions Drive Foot Traffic',
-                category: 'SEARCH ALGORITHMS',
-                readTime: '12 min read',
-                excerpt: 'How guiding customer reviews to mention high-margin inventory (RAM, SSD, Painless Care) quadruples discovery on Google Maps.',
-                tag: 'Keyword SEO',
-              },
-              {
-                slug: 'why-businesses-are-replacing-generic-aggregators-with-bespoke-software',
-                title: 'Why Retail Stores, Clinics, Salons & Gyms Are Replacing Generic Aggregators with Bespoke Software',
-                category: 'CUSTOM SOFTWARE',
-                readTime: '14 min read',
-                excerpt: 'The hidden costs of off-the-shelf tools: why growing businesses switch to tailored POS integrations and custom delivery fleet systems.',
-                tag: 'Bespoke ERP & POS',
-              },
-              {
-                slug: 'enterprise-multi-location-review-architecture',
-                title: 'Enterprise Multi-Location Review Architecture: Scaling Brand Reputation Across 50+ Branches',
-                category: 'ENTERPRISE SCALING',
-                readTime: '17 min read',
-                excerpt: 'Managing multi-tier RBAC, regional manager escalation pipelines, and centralized Google 3-Pack tracking across national chains.',
-                tag: 'Enterprise Architecture',
-              },
-            ].map((article, aIdx) => (
-              <div
-                key={aIdx}
-                className="card"
-                onClick={() => (onNavigateBlog ? onNavigateBlog(article.slug) : setLegalModal('blog'))}
-                style={{
-                  padding: '24px',
-                  cursor: 'pointer',
-                  border: '1.5px solid var(--border-light)',
-                  transition: 'all 0.2s ease',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  borderRadius: '12px',
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--primary)')}
-                onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--border-light)')}
-              >
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <span className="badge badge-primary">{article.category}</span>
-                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{article.readTime}</span>
-                  </div>
-                  <h3 className="serif" style={{ fontSize: '18px', fontWeight: 600, margin: '6px 0 10px', color: '#0f172a' }}>
-                    {article.title}
-                  </h3>
-                  <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>
-                    {article.excerpt}
-                  </p>
-                </div>
-                <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-light)', paddingTop: '12px' }}>
-                  <span className="stat-pill stat-pill-neutral" style={{ fontSize: '11px' }}>
-                    #{article.tag}
-                  </span>
-                  <span style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '13px' }}>
-                    Read Guide →
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ marginTop: '32px' }}>
             <button
+              type="button"
               className="btn btn-secondary"
-              onClick={() => (onNavigateBlog ? onNavigateBlog() : setLegalModal('blog'))}
-              style={{ fontSize: '14px', padding: '10px 22px' }}
+              onClick={() => setLegalModal('enterprise')}
+              style={{ fontWeight: 700, whiteSpace: 'nowrap' }}
             >
-              View All Articles &amp; Playbooks →
+              Request Custom Quote <ArrowRight size={15} />
             </button>
           </div>
         </div>
       </section>
 
       {/* ======================================================== */}
-      {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) ACCORDION   */}
+      {/* FREE SEO TOOLS & LOCAL SEO GUIDES HUB                    */}
       {/* ======================================================== */}
-      <section id="faq" style={{ padding: '72px 20px 80px', background: 'var(--surface-container)', borderTop: '1px solid var(--border-light)' }}>
-        <div className="desktop-container" style={{ maxWidth: '880px', margin: '0 auto', textAlign: 'center' }}>
-          <div style={{ display: 'inline-block', marginBottom: '12px' }}>
-            <span className="stat-pill stat-pill-primary" style={{ fontSize: '12.5px', padding: '5px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <HelpCircle size={13} /> Frequently Asked Questions
-            </span>
+      <section id="blog" style={{ padding: '72px 0', background: '#ffffff', borderBottom: '1px solid var(--border)' }}>
+        <div className="landing-section-wrap">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '16px', marginBottom: '32px' }}>
+            <div>
+              <h2 className="serif" style={{ fontSize: 'clamp(26px, 4vw, 34px)', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
+                Free Local SEO Tools &amp; Playbooks
+              </h2>
+              <p style={{ color: 'var(--text-muted)', fontSize: '15px', margin: 0 }}>
+                Practical checklists and guides to help local businesses rank higher on Google Maps.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => (onNavigateBlog ? onNavigateBlog() : setLegalModal('blog'))}
+              style={{ fontSize: '13.5px' }}
+            >
+              View All 16 Guides <ArrowRight size={14} />
+            </button>
           </div>
-          <h2 className="serif" style={{ fontSize: '36px', fontWeight: 700, marginBottom: '10px' }}>
-            Frequently Asked Questions
-          </h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '15px', maxWidth: '620px', margin: '0 auto 36px' }}>
-            Everything you need to know about smart QR counter stands, Google Maps review generation, and our Reputation Shield.
-          </p>
+
+          {/* 2 Free Interactive Tool Cards */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '18px', marginBottom: '28px' }}>
+            <a
+              href="/google-business-profile-checklist"
+              onClick={(e) => {
+                e.preventDefault();
+                goTool('checklist');
+              }}
+              className="card"
+              style={{
+                padding: '24px',
+                textDecoration: 'none',
+                color: 'inherit',
+                background: 'var(--primary-light)',
+                borderColor: 'var(--primary-container)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: '12px',
+              }}
+            >
+              <div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--primary)', marginBottom: '8px' }}>
+                  <ClipboardList size={15} /> FREE INTERACTIVE TOOL
+                </div>
+                <h3 className="serif" style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', margin: '0 0 8px' }}>
+                  20-Point Google Business Profile Optimization Checklist (2026)
+                </h3>
+                <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', lineHeight: 1.55, margin: 0 }}>
+                  Score your Google Maps listing interactively across categories, NAP consistency, photos, and review velocity.
+                </p>
+              </div>
+              <span style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--primary)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                Launch Audit Checklist <ArrowRight size={14} />
+              </span>
+            </a>
+
+            <a
+              href="/google-review-link-generator"
+              onClick={(e) => {
+                e.preventDefault();
+                goTool('generator');
+              }}
+              className="card"
+              style={{
+                padding: '24px',
+                textDecoration: 'none',
+                color: 'inherit',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: '12px',
+              }}
+            >
+              <div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
+                  <QrCode size={15} color="var(--primary)" /> FREE COUNTER UTILITY
+                </div>
+                <h3 className="serif" style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', margin: '0 0 8px' }}>
+                  Free Google Review Link &amp; Counter QR Generator
+                </h3>
+                <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', lineHeight: 1.55, margin: 0 }}>
+                  Generate a direct write-a-review link and printable QR counter poster in seconds—no sign-up needed.
+                </p>
+              </div>
+              <span style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--primary)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                Generate Free QR Poster <ArrowRight size={14} />
+              </span>
+            </a>
+          </div>
+
+          {/* Top 4 Editorial Guides */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '18px' }}>
+            {[
+              {
+                slug: 'google-business-profile-optimization-checklist-2026',
+                title: '20-Point Google Business Profile Optimization Checklist (2026)',
+                category: 'LOCAL SEO',
+                readTime: '18 min read',
+              },
+              {
+                slug: 'does-google-penalize-review-gating-legal-truth',
+                title: 'What is Review Gating? Google’s 2026 Policy & Safe Alternative',
+                category: 'COMPLIANCE',
+                readTime: '14 min read',
+              },
+              {
+                slug: 'google-review-cards-nfc-stands-complete-buyers-guide',
+                title: 'Google Review Cards & Smart NFC Stands: Buyer Guide',
+                category: 'HARDWARE',
+                readTime: '12 min read',
+              },
+              {
+                slug: 'salon-spa-google-review-strategy-local-seo-dominance',
+                title: 'How to Get More Google Reviews for Your Salon & Spa',
+                category: 'SALONS & SPAS',
+                readTime: '13 min read',
+              },
+            ].map((article) => (
+              <a
+                key={article.slug}
+                href={`/blog/${article.slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onNavigateBlog) onNavigateBlog(article.slug);
+                }}
+                className="card"
+                style={{
+                  padding: '20px',
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', fontSize: '11px', fontWeight: 700, color: 'var(--text-subtle)' }}>
+                    <span style={{ color: 'var(--primary)' }}>{article.category}</span>
+                    <span>{article.readTime}</span>
+                  </div>
+                  <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: '15.5px', fontWeight: 700, color: '#0f172a', lineHeight: 1.4, margin: 0 }}>
+                    {article.title}
+                  </h3>
+                </div>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--primary)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  Read Guide <ArrowRight size={13} />
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* FAQ ACCORDION                                            */}
+      {/* ======================================================== */}
+      <section id="faq" style={{ padding: '72px 0 84px', background: 'var(--bg-canvas)' }}>
+        <div className="landing-section-wrap" style={{ maxWidth: '860px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+            <h2 className="serif" style={{ fontSize: 'clamp(26px, 4vw, 36px)', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
+              Frequently Asked Questions
+            </h2>
+            <p style={{ color: 'var(--text-muted)', fontSize: '15px', margin: 0 }}>
+              Clear answers about smart QR stands, Google Maps compliance, and pricing.
+            </p>
+          </div>
 
           <div className="faq-grid">
             {[
               {
-                q: 'How does AI-assisted review drafting work for customers?',
-                a: 'When a customer scans the QR stand at your billing counter, desk, or table, they rate their experience across customized criteria in 30 seconds. Our server-side AI immediately synthesizes their genuine ratings into an authentic, personalized draft in natural everyday English. Customers tap "Copy & Post to Google Maps", opening your listing’s native review form with the text pre-copied ready to paste.',
+                q: 'How does the customer review flow work?',
+                a: 'When a guest scans your QR code or taps NFC, they pick a star rating and tap 1–2 chips for what they liked. KindlyRate turns their selection into a natural editable draft and copies it so they can paste straight into Google Maps in 15 seconds.',
               },
               {
-                q: 'Does KindlyRate comply with Google Business Profile & Maps policies?',
-                a: 'Yes, 100%. KindlyRate does NOT use bots or proxy IP networks (which get banned by Google algorithms). Real in-person customers scan the stand from their own smartphones and post voluntarily using their personal, verified Google accounts, ensuring high authority and permanent indexation.',
+                q: 'Does KindlyRate follow Google Business Profile policies?',
+                a: 'Yes. Reviews are written and posted voluntarily by real customers on their own phones and personal Google accounts. We never use bots, paid incentives, or deceptive gating locks.',
               },
               {
-                q: 'What is the Reputation Shield and how does it prevent 1-star reviews?',
-                a: 'If a customer experiences an issue and rates their experience 1 to 3 stars, KindlyRate intercepts the feedback privately. Rather than directing them to Google Maps, it routes their complaint directly to your manager WhatsApp and dashboard. This allows your team to resolve the issue privately on the spot before it hurts your public score.',
+                q: 'What happens when a customer rates 1 to 3 stars?',
+                a: 'They see a polite management resolution form and your store manager receives an immediate alert so the issue can be fixed on site before leaving—while keeping access compliant.',
               },
               {
-                q: 'Do customers need to download an app or register an account?',
-                a: 'Zero downloads, zero friction! Customers do not need to install any app or register. The review flow launches instantly in their mobile browser (Chrome / Safari) using their standard phone camera.',
+                q: 'Do my customers need to install an app?',
+                a: 'No downloads needed. Every stand launches immediately inside Chrome or Safari from the built-in phone camera or NFC tap.',
               },
               {
-                q: 'What is included with the ₹79 Testing Pack Trial?',
-                a: 'The ₹79 introductory pack provides 30 full days of access, 100 AI review drafts, and 2 Smart Counter / Table QR Stands. You can switch, upgrade, or cancel packs anytime directly from your Merchant Dashboard with zero lock-in.',
-              },
-              {
-                q: 'Can I print branded acrylic counter stands for my business?',
-                a: 'Yes! KindlyRate includes a built-in Printable Acrylic Stand Studio. You can customize location/counter tags, brand accent colors, custom welcome greetings, and print high-resolution 4"×6" counter stand inserts immediately, or order custom laser-engraved stands.',
+                q: 'What comes with the ₹79 Testing Pack?',
+                a: 'You get 30 days of access, 100 review drafts, 2 custom dynamic QR stand links, printable acrylic stand templates, and private 1–3 star manager alerts.',
               },
             ].map((faq, idx) => {
               const isOpen = expandedFaq === idx;
@@ -1588,9 +1634,15 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
                 <div key={idx} className={`faq-card ${isOpen ? 'open' : ''}`}>
                   <div className="faq-header" onClick={() => setExpandedFaq(isOpen ? null : idx)}>
                     <span>{faq.q}</span>
-                    <span style={{ fontSize: '18px', color: 'var(--primary)', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }}>
-                      ▼
-                    </span>
+                    <ChevronDown
+                      size={18}
+                      color="var(--primary)"
+                      style={{
+                        transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.2s ease',
+                        flexShrink: 0,
+                      }}
+                    />
                   </div>
                   {isOpen && <div className="faq-body">{faq.a}</div>}
                 </div>
@@ -1601,296 +1653,78 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
       </section>
 
       {/* ======================================================== */}
-      {/* ENTERPRISE 4-COLUMN SAAS FOOTER WITH TRUST BADGES       */}
+      {/* CLEAN DE-DUPLICATED 4-COLUMN FOOTER                      */}
       {/* ======================================================== */}
-      <footer style={{ background: '#18181b', color: '#cbd5e1', borderTop: '1px solid #27272a', padding: '64px 20px 32px' }}>
+      <footer style={{ background: '#18181b', color: '#cbd5e1', borderTop: '1px solid #27272a', padding: '56px 20px 88px' }}>
         <div className="saas-footer-grid">
-          {/* Column 1: Brand & Trust Badges */}
           <div>
             <div style={{ marginBottom: '14px' }}>
-              <KindlyRateBrand iconSize={42} fontSize={26} darkBg={true} />
+              <KindlyRateBrand iconSize={38} fontSize={23} darkBg={true} />
             </div>
-            <p style={{ fontSize: '13.5px', color: '#94a3b8', lineHeight: 1.6, marginBottom: '20px' }}>
-              The #1 AI-powered Google Local 3-Pack Growth Engine for every local business, retail store, clinic, salon, and service outlet across India.
+            <p style={{ fontSize: '13.5px', color: '#94a3b8', lineHeight: 1.6, marginBottom: '18px' }}>
+              Smart NFC &amp; QR counter stands and local SEO tools for brick-and-mortar shops, restaurants, clinics, and salons.
             </p>
-
-            {/* Trust Badges */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px', color: '#94a3b8' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Lock size={14} color="#94a3b8" /> <span>256-Bit SSL Bank-Grade Encryption</span>
+                <Lock size={14} color="#94a3b8" /> <span>256-Bit SSL Encrypted</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <CreditCard size={14} color="#94a3b8" /> <span>Razorpay PCI-DSS Level 1 Verified</span>
+                <CreditCard size={14} color="#94a3b8" /> <span>Razorpay Verified Payments</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <ShieldCheck size={14} color="#94a3b8" /> <span>India DPDP Act 2023 &amp; IT Act Compliant</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Globe size={14} color="#94a3b8" /> <span>Proudly Engineered &amp; Hosted in India</span>
+                <Globe size={14} color="#94a3b8" /> <span>Built in Bengaluru, India</span>
               </div>
             </div>
           </div>
 
-          {/* Column 2: Product & Solutions */}
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#f8fafc', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Solutions
+            <h4 style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 700, color: '#f8fafc', marginBottom: '14px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              Products
             </h4>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13.5px', padding: 0 }}>
-              <li>
-                <a
-                  href="/google-review-stand"
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Smart Google Review Stands (NFC + QR)
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/google-maps-seo"
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Google Maps Local 3-Pack SEO Engine
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/negative-review-shield"
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Reputation Shield (Negative Feedback Defense)
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/careers"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (onNavigateCareers) {
-                      onNavigateCareers();
-                    } else {
-                      window.location.href = '/careers';
-                    }
-                  }}
-                  style={{ color: '#94a3b8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                >
-                  Careers &amp; Open Roles
-                  <span style={{ fontSize: '10px', background: 'rgba(74, 222, 128, 0.15)', color: '#4ade80', padding: '1px 6px', borderRadius: '8px', fontWeight: 700 }}>
-                    12 Openings
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/features"
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Server-Side AI Review Drafter
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/pricing"
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Subscription Packs &amp; Pricing (From ₹79)
-                </a>
-              </li>
+              <li><a href="/google-review-stand" onClick={(e) => { e.preventDefault(); goSolution('/google-review-stand'); }} style={{ color: '#94a3b8' }}>Smart NFC &amp; QR Review Stands</a></li>
+              <li><a href="/google-maps-seo" onClick={(e) => { e.preventDefault(); goSolution('/google-maps-seo'); }} style={{ color: '#94a3b8' }}>Google Maps Local 3-Pack SEO</a></li>
+              <li><a href="/negative-review-shield" onClick={(e) => { e.preventDefault(); goSolution('/negative-review-shield'); }} style={{ color: '#94a3b8' }}>Negative Review Shield</a></li>
+              <li><a href="/pricing" onClick={(e) => { e.preventDefault(); scrollToSection('pricing', '/pricing'); }} style={{ color: '#94a3b8' }}>Pricing &amp; Packs (From ₹79)</a></li>
             </ul>
           </div>
 
-          {/* Column 3: Resources & Guides */}
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#f8fafc', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Resources
+            <h4 style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 700, color: '#f8fafc', marginBottom: '14px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              Free Tools &amp; Resources
             </h4>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13.5px', padding: 0 }}>
-              <li>
-                <a
-                  href="/help"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setLegalModal('help');
-                    window.history.pushState({}, '', '/help');
-                  }}
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Help Center &amp; Support Desk
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/faq"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' });
-                    window.history.pushState({}, '', '/faq');
-                  }}
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Frequently Asked Questions
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/blog"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (onNavigateBlog) {
-                      onNavigateBlog();
-                    } else {
-                      window.location.href = '/blog';
-                    }
-                  }}
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Articles &amp; Growth Blog
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/careers"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (onNavigateCareers) {
-                      onNavigateCareers();
-                    } else {
-                      window.location.href = '/careers';
-                    }
-                  }}
-                  style={{ color: '#94a3b8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                >
-                  Careers &amp; Open Roles
-                  <span style={{ fontSize: '10px', background: 'rgba(74, 222, 128, 0.15)', color: '#4ade80', padding: '1px 6px', borderRadius: '8px', fontWeight: 700 }}>
-                    12 Openings
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/features"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
-                    window.history.pushState({}, '', '/features');
-                  }}
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Platform Architecture &amp; Guides
-                </a>
-              </li>
-              <li>
-                <span style={{ color: '#4ade80', fontSize: '12.5px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#4ade80' }} />
-                  Systems 100% Operational
-                </span>
-              </li>
+              <li><a href="/google-business-profile-checklist" onClick={(e) => { e.preventDefault(); goTool('checklist'); }} style={{ color: '#fed7aa', fontWeight: 600 }}>20-Point GBP Audit Checklist</a></li>
+              <li><a href="/google-review-link-generator" onClick={(e) => { e.preventDefault(); goTool('generator'); }} style={{ color: '#94a3b8' }}>Free Review Link &amp; QR Tool</a></li>
+              <li><a href="/blog" onClick={(e) => { e.preventDefault(); if (onNavigateBlog) onNavigateBlog(); }} style={{ color: '#94a3b8' }}>Local SEO Guides &amp; Blog</a></li>
+              <li><a href="/careers" onClick={(e) => { e.preventDefault(); if (onNavigateCareers) onNavigateCareers(); }} style={{ color: '#94a3b8' }}>Careers at KindlyRate</a></li>
+              <li><a href="/faq" onClick={(e) => { e.preventDefault(); scrollToSection('faq', '/faq'); }} style={{ color: '#94a3b8' }}>Frequently Asked Questions</a></li>
             </ul>
           </div>
 
-          {/* Column 4: Legal & Policies */}
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#f8fafc', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Legal &amp; Trust
+            <h4 style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 700, color: '#f8fafc', marginBottom: '14px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              Industries &amp; Support
             </h4>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13.5px', padding: 0 }}>
+              <li><a href="/google-reviews-for-restaurants" onClick={(e) => { e.preventDefault(); goSolution('/google-reviews-for-restaurants'); }} style={{ color: '#94a3b8' }}>Restaurants &amp; Cafes</a></li>
+              <li><a href="/google-reviews-for-clinics" onClick={(e) => { e.preventDefault(); goSolution('/google-reviews-for-clinics'); }} style={{ color: '#94a3b8' }}>Dental &amp; Medical Clinics</a></li>
+              <li><a href="/google-reviews-for-salons" onClick={(e) => { e.preventDefault(); goSolution('/google-reviews-for-salons'); }} style={{ color: '#94a3b8' }}>Salons &amp; Spas</a></li>
+              <li><a href="/google-reviews-for-retail" onClick={(e) => { e.preventDefault(); goSolution('/google-reviews-for-retail'); }} style={{ color: '#94a3b8' }}>Retail Stores</a></li>
               <li>
-                <a
-                  href="/terms"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setLegalModal('terms');
-                    window.history.pushState({}, '', '/terms');
-                  }}
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Terms of Service &amp; Agreement
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/privacy"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setLegalModal('privacy');
-                    window.history.pushState({}, '', '/privacy');
-                  }}
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Privacy Policy (DPDP 2023)
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/refund"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setLegalModal('refund');
-                    window.history.pushState({}, '', '/refund');
-                  }}
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Refund &amp; Cancellation Policy
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/help"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setLegalModal('help');
-                    window.history.pushState({}, '', '/help');
-                  }}
-                  style={{ color: '#94a3b8', textDecoration: 'none' }}
-                >
-                  Grievance Redressal Desk
+                <a href="/help" onClick={(e) => { e.preventDefault(); setLegalModal('help'); window.history.pushState({}, '', '/help'); }} style={{ color: '#94a3b8' }}>
+                  Help Desk (+91 81238 24899)
                 </a>
               </li>
             </ul>
-
-            <div style={{ marginTop: '16px', fontSize: '12px', color: '#64748b' }}>
-              Support Email: <a href="mailto:sandeshnaik525@gmail.com" style={{ color: '#38bdf8' }}>sandeshnaik525@gmail.com</a>
-              <br />
-              Helpline: <a href="tel:+918123824899" style={{ color: '#38bdf8' }}>+91 81238 24899</a>
-            </div>
           </div>
         </div>
 
-        {/* Industry Solutions SEO Internal Link Row */}
         <div
           style={{
             maxWidth: '1280px',
-            margin: '32px auto 0',
+            margin: '36px auto 0',
             paddingTop: '20px',
-            borderTop: '1px solid #27272a',
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '12px',
-            fontSize: '12.5px',
-            color: '#64748b',
-          }}
-        >
-          <span style={{ fontWeight: 700, color: '#cbd5e1' }}>Industry Solutions:</span>
-          <a href="/google-reviews-for-restaurants" style={{ color: '#94a3b8', textDecoration: 'none' }}>Restaurants &amp; Cafes</a>
-          <span>·</span>
-          <a href="/google-reviews-for-clinics" style={{ color: '#94a3b8', textDecoration: 'none' }}>Dental &amp; Healthcare Clinics</a>
-          <span>·</span>
-          <a href="/google-reviews-for-salons" style={{ color: '#94a3b8', textDecoration: 'none' }}>Salons &amp; Luxury Spas</a>
-          <span>·</span>
-          <a href="/google-reviews-for-retail" style={{ color: '#94a3b8', textDecoration: 'none' }}>Retail Shops &amp; Showrooms</a>
-          <span>·</span>
-          <a href="/google-review-stand" style={{ color: '#94a3b8', textDecoration: 'none' }}>Smart NFC QR Counter Stands</a>
-          <span>·</span>
-          <a href="/google-maps-seo" style={{ color: '#94a3b8', textDecoration: 'none' }}>Local 3-Pack Rank #1 Strategy</a>
-        </div>
-
-        {/* Footer Bottom Bar */}
-        <div
-          style={{
-            maxWidth: '1280px',
-            margin: '40px auto 0',
-            paddingTop: '24px',
             borderTop: '1px solid #27272a',
             display: 'flex',
             justifyContent: 'space-between',
@@ -1901,52 +1735,26 @@ export const LandingPage: React.FC<Props> = ({ onStartOnboarding, onNavigateLogi
             color: '#64748b',
           }}
         >
-          <div>
-            © 2026 KindlyRate Technologies Pvt. Ltd. All rights reserved. Registered Office: Indiranagar, Bengaluru, KA 560038.
-          </div>
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-            <span>INR (₹) Accepted via UPI &amp; Cards</span>
-            <span>·</span>
-            <a
-              href="/terms"
-              onClick={(e) => {
-                e.preventDefault();
-                setLegalModal('terms');
-                window.history.pushState({}, '', '/terms');
-              }}
-              style={{ color: '#64748b', textDecoration: 'none', fontSize: '12.5px' }}
-            >
-              Terms
-            </a>
-            <span>·</span>
-            <a
-              href="/privacy"
-              onClick={(e) => {
-                e.preventDefault();
-                setLegalModal('privacy');
-                window.history.pushState({}, '', '/privacy');
-              }}
-              style={{ color: '#64748b', textDecoration: 'none', fontSize: '12.5px' }}
-            >
-              Privacy
-            </a>
-            <span>·</span>
-            <a
-              href="/refund"
-              onClick={(e) => {
-                e.preventDefault();
-                setLegalModal('refund');
-                window.history.pushState({}, '', '/refund');
-              }}
-              style={{ color: '#64748b', textDecoration: 'none', fontSize: '12.5px' }}
-            >
-              Refunds
-            </a>
+          <div>© 2026 KindlyRate Technologies Pvt. Ltd. · Indiranagar, Bengaluru 560038.</div>
+          <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
+            <a href="/terms" onClick={(e) => { e.preventDefault(); setLegalModal('terms'); window.history.pushState({}, '', '/terms'); }} style={{ color: '#94a3b8' }}>Terms</a>
+            <a href="/privacy" onClick={(e) => { e.preventDefault(); setLegalModal('privacy'); window.history.pushState({}, '', '/privacy'); }} style={{ color: '#94a3b8' }}>Privacy</a>
+            <a href="/refund" onClick={(e) => { e.preventDefault(); setLegalModal('refund'); window.history.pushState({}, '', '/refund'); }} style={{ color: '#94a3b8' }}>Refunds</a>
           </div>
         </div>
       </footer>
 
-      {/* Interactive Trust & Legal Modals */}
+      {/* Mobile Sticky Bottom CTA */}
+      <div className="mobile-sticky-cta">
+        <div>
+          <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0f172a' }}>Start with ₹79 Trial</div>
+          <div style={{ fontSize: '11px', color: 'var(--text-subtle)' }}>876+ active local shops</div>
+        </div>
+        <button type="button" onClick={onStartOnboarding} className="btn btn-primary" style={{ padding: '9px 16px', fontSize: '13.5px', minHeight: '40px' }}>
+          Get Stand <ArrowRight size={14} />
+        </button>
+      </div>
+
       <LegalModals type={legalModal} onClose={() => setLegalModal(null)} />
     </div>
   );

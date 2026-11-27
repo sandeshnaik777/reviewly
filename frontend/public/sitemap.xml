@@ -7,7 +7,7 @@
   <!-- Homepage & Core Conversion Funnel -->
   <url>
     <loc>https://kindlyrate.com/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -15,50 +15,65 @@
   <!-- High-Intent Products & Search Solution Pages -->
   <url>
     <loc>https://kindlyrate.com/google-review-stand</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/google-maps-seo</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/negative-review-shield</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
+  </url>
+
+  <!-- Free Interactive Local SEO Tools -->
+  <url>
+    <loc>https://kindlyrate.com/google-business-profile-checklist</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+
+  <url>
+    <loc>https://kindlyrate.com/google-review-link-generator</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
   </url>
 
   <!-- Industry Verticals -->
   <url>
     <loc>https://kindlyrate.com/google-reviews-for-restaurants</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/google-reviews-for-clinics</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/google-reviews-for-salons</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/google-reviews-for-retail</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
@@ -66,7 +81,7 @@
   <!-- Pricing & Subscription Packs -->
   <url>
     <loc>https://kindlyrate.com/pricing</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -74,7 +89,7 @@
   <!-- Merchant Registration & Free Trial -->
   <url>
     <loc>https://kindlyrate.com/signup</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -82,7 +97,7 @@
   <!-- Careers & Job Openings (100+ Active Roles) -->
   <url>
     <loc>https://kindlyrate.com/careers</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
   </url>
@@ -90,7 +105,7 @@
   <!-- Platform Features & Smart QR Technology -->
   <url>
     <loc>https://kindlyrate.com/features</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
@@ -98,7 +113,7 @@
   <!-- Articles, Case Studies & Local SEO Growth Hub -->
   <url>
     <loc>https://kindlyrate.com/blog</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
   </url>
@@ -106,42 +121,42 @@
   <!-- High-Value SEO In-Depth Pillar Articles -->
   <url>
     <loc>https://kindlyrate.com/blog/how-to-dominate-google-maps-local-3-pack-rankings-2026</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/smart-nfc-qr-stands-vs-sms-whatsapp-review-requests</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/shielding-business-from-unfair-1-star-fake-reviews-legally</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/keyword-injection-and-semantic-search-in-customer-reviews</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/why-businesses-are-replacing-generic-aggregators-with-bespoke-software</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/enterprise-multi-location-review-architecture</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -149,7 +164,7 @@
   <!-- Frequently Asked Questions (FAQ) -->
   <url>
     <loc>https://kindlyrate.com/faq</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -157,7 +172,7 @@
   <!-- Help Center & Merchant Support -->
   <url>
     <loc>https://kindlyrate.com/help</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.70</priority>
   </url>
@@ -165,7 +180,7 @@
   <!-- Legal: Terms of Service -->
   <url>
     <loc>https://kindlyrate.com/terms</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.50</priority>
   </url>
@@ -173,7 +188,7 @@
   <!-- Legal: Privacy Policy -->
   <url>
     <loc>https://kindlyrate.com/privacy</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.50</priority>
   </url>
@@ -181,7 +196,7 @@
   <!-- Legal: Cancellation & Refund Policy -->
   <url>
     <loc>https://kindlyrate.com/refund</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.50</priority>
   </url>
@@ -190,70 +205,70 @@
 
   <url>
     <loc>https://kindlyrate.com/blog/google-review-cards-nfc-stands-complete-buyers-guide</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/how-restaurants-double-google-reviews-without-annoying-diners</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/dental-medical-clinic-patient-google-reviews-playbook</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/how-to-remove-fake-1-star-google-reviews-step-by-step</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/salon-spa-google-review-strategy-local-seo-dominance</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/retail-store-google-reviews-physical-shops-vs-ecommerce</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/google-business-profile-optimization-checklist-2026</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/does-google-penalize-review-gating-legal-truth</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/ai-customer-reviews-llm-sentiment-analysis-local-search</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://kindlyrate.com/blog/multi-unit-franchise-google-maps-local-seo-playbook</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>

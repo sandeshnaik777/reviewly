@@ -21,6 +21,12 @@ import {
   AlertTriangle,
   Download,
   CheckCircle2,
+  ShieldCheck,
+  MapPin,
+  ArrowRight,
+  X,
+  Clipboard,
+  Smartphone,
 } from 'lucide-react';
 
 interface Props {
@@ -1021,7 +1027,7 @@ export const OnboardingWizard: React.FC<Props> = ({
                     cursor: 'default',
                   }}
                 >
-                  🚀 Sign Up Free
+                  Sign Up Free
                 </button>
                 <button
                   type="button"
@@ -1038,7 +1044,7 @@ export const OnboardingWizard: React.FC<Props> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  🔑 Have an account? Sign In
+                  Have an account? Sign In
                 </button>
               </div>
             )}
@@ -1512,11 +1518,11 @@ export const OnboardingWizard: React.FC<Props> = ({
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
                 {[
-                  { key: 'FOOD & HOSPITALITY', label: '🍽️ Food & Dining', desc: 'Cafes, Restaurants, Bakeries' },
-                  { key: 'RETAIL', label: '🛍️ Retail Store', desc: 'Clothing, Electronics, Grocery' },
-                  { key: 'HEALTH & WELLNESS', label: '🩺 Clinic & Health', desc: 'Doctors, Salons, Spas' },
-                  { key: 'SERVICES', label: '💼 Services & Repair', desc: 'Auto, Technicians, Agencies' },
-                  { key: 'OTHER', label: '🏢 Other Business', desc: 'Showrooms, Specialty shops' },
+                  { key: 'FOOD & HOSPITALITY', label: 'Food & Dining', desc: 'Cafes, Restaurants, Bakeries' },
+                  { key: 'RETAIL', label: 'Retail Store', desc: 'Clothing, Electronics, Grocery' },
+                  { key: 'HEALTH & WELLNESS', label: 'Clinic & Health', desc: 'Doctors, Salons, Spas' },
+                  { key: 'SERVICES', label: 'Services & Repair', desc: 'Auto, Technicians, Agencies' },
+                  { key: 'OTHER', label: 'Other Business', desc: 'Showrooms, Specialty shops' },
                 ].map((cat) => {
                   const isSelected = formData.mainCategory === cat.key;
                   return (
@@ -1572,7 +1578,7 @@ export const OnboardingWizard: React.FC<Props> = ({
                 gap: '12px',
               }}
             >
-              <div style={{ fontSize: '24px' }}>🛡️</div>
+              <ShieldCheck size={24} color="var(--primary)" style={{ flexShrink: 0 }} />
               <div style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.5 }}>
                 <strong>Zero complex setup:</strong> You do <em>not</em> need your Google Maps link or store address right now. We will generate your instant QR stand immediately, and you can connect Google Maps inside your dashboard whenever you are ready!
               </div>
@@ -1588,9 +1594,13 @@ export const OnboardingWizard: React.FC<Props> = ({
                 style={{
                   padding: '14px 24px',
                   fontSize: '16px',
-                  fontWeight: 800,
-                  boxShadow: '0 4px 16px rgba(154, 64, 24, 0.35)',
+                  fontWeight: 700,
+                  boxShadow: '0 4px 16px rgba(194, 65, 12, 0.3)',
                   borderRadius: '12px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
                 }}
               >
                 {loading ? (
@@ -1598,7 +1608,10 @@ export const OnboardingWizard: React.FC<Props> = ({
                     <span className="spinner"></span> Creating Your Store &amp; Stand...
                   </>
                 ) : (
-                  '🚀 Create My Store & Get My QR Stand →'
+                  <>
+                    <span>Create My Store &amp; Get My QR Stand</span>
+                    <ArrowRight size={16} />
+                  </>
                 )}
               </button>
             </div>
@@ -1698,7 +1711,7 @@ export const OnboardingWizard: React.FC<Props> = ({
                 gap: '14px',
               }}
             >
-              <div style={{ fontSize: '26px' }}>📍</div>
+              <MapPin size={22} color="var(--primary)" style={{ flexShrink: 0 }} />
               <div>
                 <strong style={{ color: '#9a3412', fontSize: '14px', display: 'block', marginBottom: '2px' }}>
                   Next Step: Connect Your Google Maps Link Inside Dashboard
@@ -1718,15 +1731,16 @@ export const OnboardingWizard: React.FC<Props> = ({
                 style={{
                   padding: '14px 32px',
                   fontSize: '16px',
-                  fontWeight: 800,
-                  boxShadow: '0 4px 16px rgba(154, 64, 24, 0.35)',
+                  fontWeight: 700,
+                  boxShadow: '0 4px 16px rgba(194, 65, 12, 0.3)',
                   borderRadius: '12px',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
                 }}
               >
-                <span>🎉 Enter My Dashboard &amp; View My QR Stand →</span>
+                <span>Enter My Dashboard &amp; View My QR Stand</span>
+                <ArrowRight size={16} />
               </button>
 
               {firstQRSlug && (
@@ -1748,7 +1762,8 @@ export const OnboardingWizard: React.FC<Props> = ({
                     color: '#0f172a',
                   }}
                 >
-                  <span>📱 Test QR Flow on Phone ↗</span>
+                  <Smartphone size={16} />
+                  <span>Test QR Flow on Phone</span>
                 </a>
               )}
             </div>
@@ -1833,7 +1848,7 @@ export const OnboardingWizard: React.FC<Props> = ({
                     onMouseEnter={(e) => ((e.target as HTMLElement).style.color = 'var(--error)')}
                     onMouseLeave={(e) => ((e.target as HTMLElement).style.color = 'var(--text-subtle)')}
                   >
-                    ✕
+                    <X size={14} />
                   </button>
                 </div>
               ))}
@@ -1931,7 +1946,7 @@ export const OnboardingWizard: React.FC<Props> = ({
                       style={{ fontSize: '12px', padding: '0 12px', whiteSpace: 'nowrap' }}
                       title="Paste URL directly from clipboard"
                     >
-                      📋 Paste
+                      <Clipboard size={13} /> Paste
                     </button>
                   )}
                 </div>
@@ -2305,7 +2320,7 @@ export const OnboardingWizard: React.FC<Props> = ({
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                     <span style={{ fontSize: '11px', fontWeight: 800, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                      Option A · 🪔 Diwali Autopay (Recommended)
+                      Option A · Autopay (Recommended)
                     </span>
                     <span style={{ fontSize: '18px', fontWeight: 800, color: 'var(--primary)' }}>₹{directPrice}</span>
                   </div>
@@ -2332,7 +2347,7 @@ export const OnboardingWizard: React.FC<Props> = ({
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                     <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                      Option B · 🪔 Festive Pass
+                      Option B · Starter Pass
                     </span>
                     <span style={{ fontSize: '17px', fontWeight: 800, color: 'var(--primary)' }}>₹79</span>
                   </div>
@@ -2442,7 +2457,7 @@ export const OnboardingWizard: React.FC<Props> = ({
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div style={{ fontWeight: 700, fontSize: '16px' }}>{selectedPlan?.name}</div>
-                        <span className="badge badge-warning" style={{ fontSize: '10px' }}>🪔 Diwali Offer</span>
+                        <span className="badge badge-warning" style={{ fontSize: '10px' }}>Introductory Offer</span>
                       </div>
                       <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
                         Duration: {durLabel} · {selectedPlan?.reviewGenerationLimit} Monthly Reviews

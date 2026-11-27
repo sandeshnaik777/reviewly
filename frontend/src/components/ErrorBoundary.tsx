@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { KindlyRateBrand } from './Logos.js';
+import { RefreshCw } from 'lucide-react';
 
 interface Props {
   children: ReactNode;
@@ -103,7 +104,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 margin: '0 auto 16px',
               }}
             >
-              ⚡
+              <RefreshCw size={24} />
             </div>
 
             <h2

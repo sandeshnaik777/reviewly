@@ -16,8 +16,8 @@ const baseIndexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8')
 const pages = [
   {
     path: '',
-    title: 'KindlyRate — #1 Smart Google Review Stands & AI Local SEO Platform | Trusted by 876+ Businesses',
-    description: 'Trusted by 876+ businesses with over 1.2M+ customer reviews collected. Turn happy walk-ins into verified 5-star Google Maps reviews automatically with KindlyRate smart QR & NFC counter stands, AI review drafting, and 100% negative feedback interception.',
+    title: 'KindlyRate: Smart Google Review Stands & Local SEO Platform',
+    description: 'Collect verified 5-star Google Maps reviews at your counter with smart NFC & QR stands. Trusted by 876+ restaurants, clinics, salons, and retail stores. Plans start at ₹79.',
     heading: 'Smart Google Review Stands & AI Local SEO Platform',
     subheading: 'Turn happy customers into verified 5-star Google Maps reviews in 5 seconds. Capture reviews at your physical billing counter with NFC and QR code stands.',
     breadcrumbs: [
@@ -666,19 +666,19 @@ const pages = [
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 48px;">
           <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 28px;">
-            <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">⚡ Contactless NFC Tap &amp; Review</h2>
+            <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Contactless NFC Tap &amp; Review</h2>
             <p style="font-size: 15px; color: #475569; line-height: 1.6;">
               Embedded with high-frequency NTAG213 chips compatible with 100% of modern iOS and Android smartphones. No app download required. The customer simply touches their phone to the stand, and your branded review flow opens instantly.
             </p>
           </div>
           <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 28px;">
-            <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">🎯 Dynamic High-Density QR Code</h2>
+            <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Dynamic High-Density QR Code</h2>
             <p style="font-size: 15px; color: #475569; line-height: 1.6;">
               Laser-printed high-contrast QR codes that scan instantly in any lighting condition, even from a distance or through low-light phone cameras.
             </p>
           </div>
           <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 28px;">
-            <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">🛡️ Built-in Reputation Shield</h2>
+            <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Built-in Reputation Shield</h2>
             <p style="font-size: 15px; color: #475569; line-height: 1.6;">
               Happy customers (4–5 stars) are routed directly to Google Maps with AI-drafted praise. Unhappy customers (1–3 stars) are privately routed to your WhatsApp/dashboard, protecting your public rating.
             </p>
@@ -831,11 +831,11 @@ const pages = [
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 40px;">
           <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">🍽️ Dining Keyword Injection</h2>
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Dining Keyword Injection</h2>
             <p style="font-size: 14px; color: #475569; line-height: 1.6;">Our AI suggests dish names (e.g. "authentic pasta", "crispy dosa", "cozy ambience") which diners paste into reviews, driving top rankings for menu queries.</p>
           </div>
           <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">🍷 Wrong Order Protection</h2>
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Wrong Order Protection</h2>
             <p style="font-size: 14px; color: #475569; line-height: 1.6;">If a table experienced cold food or slow service, Reputation Shield routes the complaint straight to the restaurant manager before they write a bad review online.</p>
           </div>
         </div>
@@ -874,11 +874,11 @@ const pages = [
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 40px;">
           <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">🦷 Medical Keyword Prompts</h2>
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Medical Keyword Prompts</h2>
             <p style="font-size: 14px; color: #475569; line-height: 1.6;">Suggests keywords like "painless root canal", "gentle pediatric dentist", "clean and hygienic clinic" to rank #1 on high-value medical searches.</p>
           </div>
           <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">🏥 Patient Grievance Interception</h2>
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Patient Grievance Interception</h2>
             <p style="font-size: 14px; color: #475569; line-height: 1.6;">Billing questions or long wait times are caught privately on the spot, preventing angry patients from taking frustration out on Google Maps.</p>
           </div>
         </div>
@@ -917,11 +917,11 @@ const pages = [
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 40px;">
           <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">✂️ Styling &amp; Hair Care Keywords</h2>
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Styling &amp; Hair Care Keywords</h2>
             <p style="font-size: 14px; color: #475569; line-height: 1.6;">Our AI assistant suggests keywords like "best bridal makeup", "expert hair colorist", "relaxing Swedish massage" that clients seamlessly paste into Google.</p>
           </div>
           <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">💄 Private Client Recovery</h2>
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Private Client Recovery</h2>
             <p style="font-size: 14px; color: #475569; line-height: 1.6;">If a client isn't fully happy with a shade or cut, Reputation Shield catches it immediately so your senior stylist can fix it before any negative review appears.</p>
           </div>
         </div>
@@ -960,11 +960,11 @@ const pages = [
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 40px;">
           <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">🛍️ Retail Search Keywords</h2>
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Retail Search Keywords</h2>
             <p style="font-size: 14px; color: #475569; line-height: 1.6;">Prompts shoppers with tags like "wide clothing collection", "honest pricing", "helpful store associates" to establish local search authority.</p>
           </div>
           <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">🏪 Multi-Checkout Support</h2>
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Multi-Checkout Support</h2>
             <p style="font-size: 14px; color: #475569; line-height: 1.6;">Deploy stands across multiple billing registers, track performance per checkout counter, and identify top-performing customer service staff.</p>
           </div>
         </div>
@@ -1025,6 +1025,95 @@ const pages = [
 
         <div style="text-align: center;">
           <a href="/careers" style="display: inline-block; background: #0f172a; color: #ffffff; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 700; text-decoration: none;">View All 100+ Openings &amp; Apply →</a>
+        </div>
+      </section>
+    `
+  },
+  {
+    path: 'google-business-profile-checklist',
+    title: '20-Point Google Business Profile Optimization Checklist (2026 Free Audit)',
+    description: 'Free interactive 20-point Google Business Profile optimization & audit checklist for 2026. Check your categories, NAP, photos, and review velocity score live.',
+    heading: '20-Point Google Business Profile Optimization Checklist',
+    subheading: 'Audit every Google Maps Local 3-Pack ranking factor interactively for free.',
+    breadcrumbs: [
+      { name: 'Home', url: 'https://kindlyrate.com/' },
+      { name: '20-Point GBP Checklist', url: 'https://kindlyrate.com/google-business-profile-checklist' }
+    ],
+    schemaType: 'WebApplication',
+    schemaExtra: {
+      name: '20-Point Google Business Profile Optimization Checklist',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'All',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }
+    },
+    contentHtml: `
+      <section style="max-width: 1000px; margin: 0 auto; padding: 40px 20px;">
+        <nav aria-label="Breadcrumb" style="margin-bottom: 24px; font-size: 14px; color: #64748b;">
+          <a href="/" style="color: #c2410c; text-decoration: none;">Home</a> &gt; <span>Google Business Profile Checklist</span>
+        </nav>
+        <h1 style="font-size: 38px; font-weight: 800; color: #0f172a; margin-bottom: 14px; line-height: 1.2;">20-Point Google Business Profile Optimization Checklist (2026)</h1>
+        <p style="font-size: 18px; color: #475569; line-height: 1.6; margin-bottom: 32px;">
+          Complete all 20 items below to strengthen your Google Business Profile for 2026 Maps rankings across Relevance, Proximity, and Review Prominence.
+        </p>
+        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 28px; margin-bottom: 32px;">
+          <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 14px;">Full 20-Point GBP Audit Criteria</h2>
+          <ol style="line-height: 1.8; color: #334155; font-size: 15px; padding-left: 20px;">
+            <li>Exact storefront business name without keyword stuffing.</li>
+            <li>Narrowest primary business category selected.</li>
+            <li>3 to 5 accurate secondary categories added.</li>
+            <li>Map pin adjusted to exact customer entrance on satellite view.</li>
+            <li>Consistent Name, Address, and Phone (NAP) across web &amp; directories.</li>
+            <li>Complete regular hours plus public holiday hours set.</li>
+            <li>750-character keyword-natural business description filled.</li>
+            <li>Services or menu catalog completed with clear pricing.</li>
+            <li>Verified attributes enabled (UPI/Cards, Wi-Fi, Parking, Accessibility).</li>
+            <li>Primary website URL added with UTM source tracking.</li>
+            <li>Answered phone number and direct booking link active.</li>
+            <li>Clear daytime storefront signage &amp; exterior photos uploaded.</li>
+            <li>Authentic interior, team, and counter photos uploaded.</li>
+            <li>Weekly upload cadence of 3+ real photos maintained.</li>
+            <li>Top 5 common customer FAQ questions seeded in Google Q&amp;A.</li>
+            <li>Steady weekly review velocity (3 to 7+ fresh reviews/week).</li>
+            <li>Service and product keywords mentioned naturally inside reviews.</li>
+            <li>100% owner replies to reviews within 24 hours.</li>
+            <li>Private customer recovery path for 1 to 3 star complaints.</li>
+            <li>Monthly ranking tracking across 1 to 5 km radius.</li>
+          </ol>
+        </div>
+        <div style="text-align: center;">
+          <a href="/signup" style="display: inline-block; background: #c2410c; color: #ffffff; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 700; text-decoration: none;">Start Collecting Reviews at Counter →</a>
+        </div>
+      </section>
+    `
+  },
+  {
+    path: 'google-review-link-generator',
+    title: 'Free Google Review Link & Printable Counter QR Code Generator — KindlyRate',
+    description: 'Generate your direct Google Maps write-a-review link and printable counter QR code free in seconds. No sign-up required.',
+    heading: 'Free Google Review Link & Counter QR Generator',
+    subheading: 'Create a printable Google review QR poster and direct link for your shop counter in seconds.',
+    breadcrumbs: [
+      { name: 'Home', url: 'https://kindlyrate.com/' },
+      { name: 'Google Review Link Generator', url: 'https://kindlyrate.com/google-review-link-generator' }
+    ],
+    schemaType: 'WebApplication',
+    schemaExtra: {
+      name: 'KindlyRate Free Google Review Link & QR Code Generator',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'All',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }
+    },
+    contentHtml: `
+      <section style="max-width: 1000px; margin: 0 auto; padding: 40px 20px;">
+        <nav aria-label="Breadcrumb" style="margin-bottom: 24px; font-size: 14px; color: #64748b;">
+          <a href="/" style="color: #c2410c; text-decoration: none;">Home</a> &gt; <span>Review Link Generator</span>
+        </nav>
+        <h1 style="font-size: 38px; font-weight: 800; color: #0f172a; margin-bottom: 14px; line-height: 1.2;">Free Google Review Link &amp; Counter QR Generator</h1>
+        <p style="font-size: 18px; color: #475569; line-height: 1.6; margin-bottom: 32px;">
+          Paste your Google Place ID or business name to instantly generate a direct "Write a Google Review" link and printable counter QR code card for free.
+        </p>
+        <div style="text-align: center;">
+          <a href="/signup" style="display: inline-block; background: #c2410c; color: #ffffff; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 700; text-decoration: none;">Upgrade to Smart Stand with 1-Star Shield →</a>
         </div>
       </section>
     `
@@ -1248,47 +1337,60 @@ const blogArticles = [
   },
   {
     slug: 'google-business-profile-optimization-checklist-2026',
-    title: "Google Business Profile Optimization Checklist: 20 Essential Ranking Factors for 2026",
-    description: "The definitive 20-point audit checklist for your Google Business Profile: primary category selection, geotagged photos, local service areas, Q&A optimization, and NAP consistency.",
-    author: 'Platform SEO Research Lab',
-    publishedDate: '2026-11-07',
+    title: "20-Point Google Business Profile Optimization Checklist (2026 Audit)",
+    description: "Complete 20-point Google Business Profile optimization & audit checklist for 2026: primary categories, NAP consistency, photo cadence, review velocity, and Local 3-Pack ranking factors.",
+    author: 'KindlyRate SEO Lab',
+    publishedDate: '2026-11-27',
     content: `
-      <h2>The Master Audit Checklist for Maximum Map Visibility</h2>
-      <p>Over 60% of Google Business Profiles have basic metadata deficiencies that throttle their ranking potential. Use this actionable 20-point checklist to audit and optimize your listing for 2026.</p>
-
-      <h2>1. Core Category & Attribute Precision</h2>
-      <ul>
-        <li><strong>Primary Category:</strong> Select the most specific single primary category matching your core revenue driver (e.g., "Orthodontist" rather than generic "Dentist").</li>
-        <li><strong>Secondary Categories:</strong> Add 3 to 5 targeted secondary categories covering secondary offerings.</li>
-        <li><strong>Attributes:</strong> Enable all verified attributes (e.g., "Wi-Fi", "Wheelchair accessible", "Identifies as women-owned").</li>
-      </ul>
-
-      <h2>2. Visual Content Velocity</h2>
-      <p>Profiles that upload at least 3 fresh photos weekly receive 42% more requests for driving directions on Google Maps than profiles with static galleries.</p>
-
-      <h2>3. Review Recency & Velocity Ratio</h2>
-      <p>Maintain consistent review velocity using smart counter stands. A profile receiving 3 reviews every day outranks a dormant profile with 500 legacy reviews.</p>
+      <h2>Complete 20-Point Google Business Profile Audit Checklist</h2>
+      <p>Use our free <a href="/google-business-profile-checklist">Interactive 20-Point GBP Checklist Tool</a> or work through all 20 items below to rank higher on Google Maps:</p>
+      <h3>Section A: Core Listing Setup</h3>
+      <ol>
+        <li><strong>Exact Storefront Business Name:</strong> Avoid keyword stuffing to prevent suspensions.</li>
+        <li><strong>Specific Primary Category:</strong> Pick the narrowest primary category matching your core service.</li>
+        <li><strong>3–5 Secondary Categories:</strong> Cover complementary services without diluting relevance.</li>
+        <li><strong>Precise Map Pin Placement:</strong> Position pin on your front entrance on satellite map.</li>
+        <li><strong>Consistent NAP:</strong> Match Name, Address, Phone identically across Maps, website, and directories.</li>
+        <li><strong>Regular &amp; Holiday Hours:</strong> Update public holiday schedules in advance.</li>
+      </ol>
+      <h3>Section B: Services, Catalog &amp; Info</h3>
+      <ol start="7">
+        <li><strong>750-Character Description:</strong> Front-load neighborhood and specialty keywords cleanly.</li>
+        <li><strong>Full Services / Menu List:</strong> Include clear descriptions and transparent pricing.</li>
+        <li><strong>Verified Attributes:</strong> Enable UPI/Cards accepted, parking, Wi-Fi, and accessibility flags.</li>
+        <li><strong>Website URL with UTM Tracking:</strong> Track Google Business Profile traffic accurately.</li>
+        <li><strong>Answered Primary Phone:</strong> Connect a front-desk line answered during business hours.</li>
+      </ol>
+      <h3>Section C: Visuals &amp; Q&amp;A</h3>
+      <ol start="12">
+        <li><strong>Exterior Signage Photo:</strong> Help drivers and walkers recognize your storefront immediately.</li>
+        <li><strong>Interior, Workspace &amp; Team Photos:</strong> Build trust with real unedited photos.</li>
+        <li><strong>Weekly Photo Cadence:</strong> Upload 3+ genuine photos every week.</li>
+        <li><strong>Seeded Q&amp;A:</strong> Answer the top 5 customer questions directly on your listing.</li>
+      </ol>
+      <h3>Section D: Reviews &amp; Ranking Velocity</h3>
+      <ol start="16">
+        <li><strong>Consistent Weekly Review Velocity:</strong> Aim for 3–7 genuine reviews weekly using counter QR stands.</li>
+        <li><strong>Service Keywords Inside Reviews:</strong> Encourage mentions of specific treatments, products, or dishes.</li>
+        <li><strong>100% Owner Replies Within 24 Hours:</strong> Reply politely to every review.</li>
+        <li><strong>Private Resolution for 1–3 Star Feedback:</strong> Resolve issues on site before leaving.</li>
+        <li><strong>Neighborhood Geo-Grid Tracking:</strong> Check Map rankings from 1–5 km out every month.</li>
+      </ol>
     `
   },
   {
     slug: 'does-google-penalize-review-gating-legal-truth',
-    title: "Does Google Penalize Review Gating? The Legal Truth About Intercepting Negative Feedback",
-    description: "An in-depth analysis of Google review guidelines and FTC regulations: understanding the crucial difference between illegal review filtering and legitimate private customer dispute resolution.",
-    author: 'Legal & Regulatory Counsel',
-    publishedDate: '2026-11-08',
+    title: "What is Review Gating? Google’s 2026 Policy & Safe Alternative Explained",
+    description: "What is review gating, does Google penalize it, and how can businesses intercept negative feedback privately without violating Google Business Profile rules or FTC regulations?",
+    author: 'Policy & Compliance Team',
+    publishedDate: '2026-11-27',
     content: `
-      <h2>What Exactly is "Review Gating"?</h2>
-      <p>Under Google's Business Profile Policies and the FTC's Consumer Review Fairness Act, <strong>review gating</strong> is defined as explicitly filtering or preventing a dissatisfied customer from publishing a public review while allowing happy customers through.</p>
-
-      <h2>The Compliant Alternative: Customer Feedback Channels</h2>
-      <p>Every business has an undeniable right to offer a direct, private customer service channel. When a customer expresses dissatisfaction, directing them to an internal grievance resolution form allows managers to resolve issues instantly.</p>
-
-      <h2>How KindlyRate Ensures 100% Policy Compliance</h2>
-      <ul>
-        <li><strong>No Forced Blocks:</strong> Customers are never blocked from accessing Google Maps directly.</li>
-        <li><strong>No Financial Incentives:</strong> We never offer discounts, gift cards, or lottery tickets in exchange for 5-star reviews.</li>
-        <li><strong>Authentic Device Submissions:</strong> Reviews are authored and submitted by genuine customers on their own mobile devices through their personal Google accounts.</li>
-      </ul>
+      <h2>What is Review Gating?</h2>
+      <p><strong>Review gating</strong> is the practice of asking customers to rate their experience first and technically blocking unhappy respondents (1–3 stars) from publishing a public Google review while routing only 4–5 star customers to Google Maps.</p>
+      <h2>Does Google Penalize Review Gating?</h2>
+      <p>Yes. Google's Business Profile guidelines and consumer protection rules prohibit selectively preventing dissatisfied customers from leaving reviews or offering gifts for 5-star ratings.</p>
+      <h2>The 100% Compliant Alternative: Private Feedback Recovery</h2>
+      <p>KindlyRate never blocks anyone from Google. Instead, 1–3 star respondents immediately see a polite resolution message and your manager gets an instant WhatsApp alert—resolving issues on the spot while leaving a Google link accessible.</p>
     `
   },
   {
@@ -1441,6 +1543,11 @@ for (const p of pages) {
 
   let html = baseIndexHtml;
 
+  // Strip homepage-only JSON-LD graph on subpages so each URL has pure, non-conflicting structured data
+  if (p.path) {
+    html = html.replace(/<script id="homepage-jsonld"[\s\S]*?<\/script>/i, '');
+  }
+
   // Replace Title
   html = html.replace(/<title>.*?<\/title>/i, `<title>${p.title}</title>`);
 
@@ -1501,13 +1608,13 @@ for (const p of pages) {
           </a>
           <div style="display: flex; gap: 16px; align-items: center; font-size: 14px; font-weight: 600; flex-wrap: wrap;">
             <a href="/google-review-stand" style="color: #334155; text-decoration: none;">Review Stands</a>
-            <a href="/features" style="color: #334155; text-decoration: none;">Features</a>
+            <a href="/google-business-profile-checklist" style="color: #c2410c; text-decoration: none;">GBP Checklist Tool</a>
+            <a href="/google-review-link-generator" style="color: #334155; text-decoration: none;">Free QR Tool</a>
             <a href="/pricing" style="color: #334155; text-decoration: none;">Pricing</a>
-            <a href="/careers" style="color: #334155; text-decoration: none;">Careers <span style="background: #e0f2fe; color: #0369a1; padding: 2px 7px; border-radius: 12px; font-size: 11px; font-weight: 700;">100+ Jobs</span></a>
-            <a href="/blog" style="color: #334155; text-decoration: none;">Blog &amp; SEO Guides</a>
-            <a href="/faq" style="color: #334155; text-decoration: none;">FAQ</a>
+            <a href="/blog" style="color: #334155; text-decoration: none;">Guides</a>
+            <a href="/careers" style="color: #334155; text-decoration: none;">Careers</a>
             <a href="/login" style="color: #334155; text-decoration: none;">Sign In</a>
-            <a href="/signup" style="background: #9a4018; color: #ffffff; padding: 8px 18px; border-radius: 8px; text-decoration: none; font-weight: 700;">Start For ₹79</a>
+            <a href="/signup" style="background: #c2410c; color: #ffffff; padding: 8px 18px; border-radius: 8px; text-decoration: none; font-weight: 700;">Start For ₹79</a>
           </div>
         </nav>
       </header>
@@ -1544,12 +1651,13 @@ for (const p of pages) {
             <p style="margin-bottom: 8px;"><a href="/blog" style="color: #a1a1aa; text-decoration: none;">All Local SEO Playbooks</a></p>
           </div>
           <div>
-            <h4 style="color: #ffffff; font-size: 15px; font-weight: 700; margin-bottom: 14px;">Guides &amp; Company</h4>
-            <p style="margin-bottom: 8px;"><a href="/blog/how-to-dominate-google-maps-local-3-pack-rankings-2026" style="color: #a1a1aa; text-decoration: none;">Google Maps Ranking 2026 Guide</a></p>
-            <p style="margin-bottom: 8px;"><a href="/blog/smart-nfc-qr-stands-vs-sms-whatsapp-review-requests" style="color: #a1a1aa; text-decoration: none;">NFC Stands vs SMS Review Requests</a></p>
-            <p style="margin-bottom: 8px;"><a href="/blog/shielding-business-from-unfair-1-star-fake-reviews-legally" style="color: #a1a1aa; text-decoration: none;">Shield From 1-Star Fake Reviews</a></p>
-            <p style="margin-bottom: 8px;"><a href="/blog/keyword-injection-and-semantic-search-in-customer-reviews" style="color: #a1a1aa; text-decoration: none;">Review Keyword Injection Guide</a></p>
-            <p style="margin-bottom: 8px;"><a href="/careers" style="color: #38bdf8; text-decoration: none; font-weight: 600;">Careers (100+ Open Positions) →</a></p>
+            <h4 style="color: #ffffff; font-size: 15px; font-weight: 700; margin-bottom: 14px;">Guides &amp; Tools</h4>
+            <p style="margin-bottom: 8px;"><a href="/google-business-profile-checklist" style="color: #fed7aa; text-decoration: none;">20-Point GBP Checklist (Free)</a></p>
+            <p style="margin-bottom: 8px;"><a href="/google-review-link-generator" style="color: #a1a1aa; text-decoration: none;">Free Review Link &amp; QR Generator</a></p>
+            <p style="margin-bottom: 8px;"><a href="/blog/google-business-profile-optimization-checklist-2026" style="color: #a1a1aa; text-decoration: none;">GBP 2026 Optimization Guide</a></p>
+            <p style="margin-bottom: 8px;"><a href="/blog/does-google-penalize-review-gating-legal-truth" style="color: #a1a1aa; text-decoration: none;">What is Review Gating? Policy Guide</a></p>
+            <p style="margin-bottom: 8px;"><a href="/blog/how-to-dominate-google-maps-local-3-pack-rankings-2026" style="color: #a1a1aa; text-decoration: none;">Google Maps Local 3-Pack Guide</a></p>
+            <p style="margin-bottom: 8px;"><a href="/careers" style="color: #38bdf8; text-decoration: none; font-weight: 600;">Careers at KindlyRate</a></p>
             <p style="margin-bottom: 8px;"><a href="/faq" style="color: #a1a1aa; text-decoration: none;">Frequently Asked Questions</a></p>
             <p style="margin-bottom: 8px;"><a href="/help" style="color: #a1a1aa; text-decoration: none;">Help &amp; Merchant Support</a></p>
             <p style="margin-bottom: 8px;"><a href="/terms" style="color: #71717a; text-decoration: none;">Terms</a> • <a href="/privacy" style="color: #71717a; text-decoration: none;">Privacy</a> • <a href="/refund" style="color: #71717a; text-decoration: none;">Refunds</a></p>

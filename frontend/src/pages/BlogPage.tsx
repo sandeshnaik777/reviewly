@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { DEFAULT_BLOGS, BlogPost } from '../data/defaultBlogs.js';
+import { DEFAULT_BLOGS } from '../data/defaultBlogs.js';
 import { KindlyRateBrand, StarIcon } from '../components/Logos.js';
+import { ArrowLeft, ArrowRight, Check, Copy, Search, X, Clock, BookOpen, ListFilter } from 'lucide-react';
 
 interface Props {
   initialSlug?: string;
@@ -19,6 +20,20 @@ export const BlogPage: React.FC<Props> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [copiedLink, setCopiedLink] = useState(false);
+  const [readProgress, setReadProgress] = useState(0);
+
+  // Reading progress indicator for single article retention
+  useEffect(() => {
+    const onScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight > 0) {
+        setReadProgress(Math.min(100, Math.round((scrollTop / docHeight) * 100)));
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [currentSlug]);
 
   // Sync state with browser navigation (Back / Forward buttons)
   useEffect(() => {
@@ -244,11 +259,46 @@ export const BlogPage: React.FC<Props> = ({
     };
 
     const formatInline = (text: string): React.ReactNode => {
-      // Bold **text**
-      const parts = text.split(/(\*\*[^*]+\*\*)/g);
+      // Parse markdown links [label](url), bold **text**, italic *text*, inline code `code`
+      const tokenRegex = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+      const parts = text.split(tokenRegex);
       return parts.map((part, idx) => {
+        if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
+          const closeBracket = part.indexOf('](');
+          const label = part.slice(1, closeBracket);
+          const href = part.slice(closeBracket + 2, -1);
+          return (
+            <a
+              key={idx}
+              href={href}
+              style={{ color: 'var(--primary)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: '3px' }}
+            >
+              {label}
+            </a>
+          );
+        }
         if (part.startsWith('**') && part.endsWith('**')) {
-          return <strong key={idx}>{part.slice(2, -2)}</strong>;
+          return <strong key={idx} style={{ color: '#0f172a', fontWeight: 700 }}>{part.slice(2, -2)}</strong>;
+        }
+        if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+          return <em key={idx}>{part.slice(1, -1)}</em>;
+        }
+        if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+          return (
+            <code
+              key={idx}
+              style={{
+                background: 'var(--surface-container)',
+                padding: '2px 6px',
+                borderRadius: '4px',
+                fontSize: '0.9em',
+                color: '#0f172a',
+                border: '1px solid var(--border)',
+              }}
+            >
+              {part.slice(1, -1)}
+            </code>
+          );
         }
         return part;
       });
@@ -296,42 +346,53 @@ export const BlogPage: React.FC<Props> = ({
         flushTable(index);
       }
 
-      // Headings
+      // Skip top-level markdown # title if it duplicates the article <h1>
       if (line.startsWith('# ')) {
+        return;
+      }
+
+      // Blockquote
+      if (line.startsWith('> ')) {
         elements.push(
-          <h1
+          <blockquote
             key={index}
-            className="serif"
             style={{
-              fontSize: '32px',
-              fontWeight: 800,
-              color: '#0f172a',
-              margin: '36px 0 16px',
-              lineHeight: 1.25,
+              margin: '18px 0',
+              padding: '14px 18px',
+              background: 'var(--primary-light)',
+              borderLeft: '3px solid var(--primary)',
+              borderRadius: '0 8px 8px 0',
+              color: '#1e293b',
+              fontSize: '15px',
+              lineHeight: 1.7,
             }}
           >
             {formatInline(line.slice(2))}
-          </h1>
+          </blockquote>
         );
         return;
       }
 
       if (line.startsWith('## ')) {
+        const headingText = line.slice(3);
+        const anchorId = `sec-${headingText.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
         elements.push(
           <h2
+            id={anchorId}
             key={index}
             className="serif"
             style={{
-              fontSize: '24px',
+              fontSize: 'clamp(20px, 3vw, 24px)',
               fontWeight: 700,
               color: '#0f172a',
-              margin: '32px 0 14px',
+              margin: '32px 0 12px',
               lineHeight: 1.3,
               borderBottom: '1px solid var(--border-light)',
               paddingBottom: '8px',
+              scrollMarginTop: '84px',
             }}
           >
-            {formatInline(line.slice(3))}
+            {formatInline(headingText)}
           </h2>
         );
         return;
@@ -342,10 +403,10 @@ export const BlogPage: React.FC<Props> = ({
           <h3
             key={index}
             style={{
-              fontSize: '18px',
+              fontSize: '17.5px',
               fontWeight: 700,
-              color: '#1e293b',
-              margin: '24px 0 10px',
+              color: '#0f172a',
+              margin: '22px 0 8px',
               lineHeight: 1.4,
             }}
           >
@@ -442,6 +503,22 @@ export const BlogPage: React.FC<Props> = ({
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--background)', color: 'var(--text)' }}>
+      {/* Reading Progress Bar for Article View */}
+      {currentBlog && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: `${readProgress}%`,
+            height: '3px',
+            background: 'var(--primary)',
+            zIndex: 120,
+            transition: 'width 0.1s linear',
+          }}
+        />
+      )}
+
       {/* ================================================================ */}
       {/* TOP GLOBAL NAVBAR                                                */}
       {/* ================================================================ */}
@@ -450,41 +527,44 @@ export const BlogPage: React.FC<Props> = ({
           position: 'sticky',
           top: 0,
           zIndex: 100,
-          background: 'rgba(255, 248, 245, 0.95)',
+          background: 'rgba(255, 255, 255, 0.96)',
           backdropFilter: 'blur(10px)',
-          borderBottom: '1px solid var(--border-light)',
-          padding: '12px 24px',
+          borderBottom: '1px solid var(--border)',
+          padding: '12px 18px',
         }}
       >
         <div
           style={{
-            maxWidth: '1200px',
+            maxWidth: '1180px',
             margin: '0 auto',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            gap: '10px',
           }}
         >
-          <div
-            onClick={() => {
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
               window.history.pushState({}, '', '/');
               onNavigateHome();
             }}
-            style={{ cursor: 'pointer' }}
+            style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
           >
-            <KindlyRateBrand />
-          </div>
+            <KindlyRateBrand iconSize={32} fontSize={20} />
+          </a>
 
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <button
-              className="btn btn-secondary"
+              className="btn btn-secondary hide-on-phone"
               onClick={() => {
                 window.history.pushState({}, '', '/');
                 onNavigateHome();
               }}
-              style={{ fontSize: '13px', padding: '7px 14px' }}
+              style={{ fontSize: '13px', padding: '7px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             >
-              ← Back to Home
+              <ArrowLeft size={14} /> Home
             </button>
             <button
               className="btn btn-secondary"
@@ -496,9 +576,10 @@ export const BlogPage: React.FC<Props> = ({
             <button
               className="btn btn-primary"
               onClick={onStartOnboarding}
-              style={{ fontSize: '13px', padding: '7px 16px' }}
+              style={{ fontSize: '13px', padding: '7px 14px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
             >
-              Sign Up Free →
+              <span>Get Started</span>
+              <ArrowRight size={14} />
             </button>
           </div>
         </div>
@@ -508,57 +589,70 @@ export const BlogPage: React.FC<Props> = ({
       {/* VIEW A: SINGLE BLOG POST READER (FULL PAGE)                       */}
       {/* ================================================================ */}
       {currentBlog ? (
-        <article style={{ maxWidth: '840px', margin: '0 auto', padding: '40px 20px 80px' }}>
+        <article style={{ maxWidth: '820px', margin: '0 auto', padding: '28px 16px 72px' }}>
           {/* Breadcrumb Navigation */}
           <nav
             aria-label="Breadcrumb"
             style={{
               display: 'flex',
               alignItems: 'center',
+              flexWrap: 'wrap',
               gap: '8px',
               fontSize: '13px',
               color: 'var(--text-muted)',
-              marginBottom: '24px',
+              marginBottom: '20px',
             }}
           >
-            <span
-              onClick={() => {
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
                 window.history.pushState({}, '', '/');
                 onNavigateHome();
               }}
-              style={{ cursor: 'pointer', textDecoration: 'underline' }}
+              style={{ color: 'var(--text-muted)', textDecoration: 'none' }}
             >
               Home
-            </span>
+            </a>
             <span>/</span>
-            <span onClick={handleBackToHub} style={{ cursor: 'pointer', textDecoration: 'underline' }}>
-              Blog & Guides
-            </span>
+            <a
+              href="/blog"
+              onClick={(e) => {
+                e.preventDefault();
+                handleBackToHub();
+              }}
+              style={{ color: 'var(--text-muted)', textDecoration: 'none' }}
+            >
+              Guides
+            </a>
             <span>/</span>
             <span style={{ color: 'var(--text)', fontWeight: 600 }}>{currentBlog.category}</span>
           </nav>
 
           {/* Article Header */}
-          <header style={{ marginBottom: '32px' }}>
-            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '12px' }}>
+          <header style={{ marginBottom: '24px' }}>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap' }}>
               <span className="badge badge-primary">{currentBlog.category}</span>
-              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{currentBlog.readTime}</span>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <Clock size={13} /> {currentBlog.readTime}
+              </span>
             </div>
 
             <h1
               className="serif"
               style={{
-                fontSize: '36px',
-                fontWeight: 800,
+                fontSize: 'clamp(26px, 4.5vw, 38px)',
+                fontWeight: 700,
                 color: '#0f172a',
-                lineHeight: 1.25,
-                margin: '12px 0 16px',
+                lineHeight: 1.22,
+                margin: '8px 0 14px',
+                letterSpacing: '-0.02em',
               }}
             >
               {currentBlog.title}
             </h1>
 
-            <p style={{ fontSize: '17px', lineHeight: 1.6, color: '#475569', margin: '0 0 20px' }}>
+            <p style={{ fontSize: 'clamp(15px, 2.5vw, 17px)', lineHeight: 1.65, color: '#475569', margin: '0 0 20px' }}>
               {currentBlog.excerpt}
             </p>
 
@@ -569,8 +663,8 @@ export const BlogPage: React.FC<Props> = ({
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 flexWrap: 'wrap',
-                gap: '16px',
-                padding: '16px 0',
+                gap: '14px',
+                padding: '14px 0',
                 borderTop: '1px solid var(--border)',
                 borderBottom: '1px solid var(--border)',
               }}
@@ -578,8 +672,8 @@ export const BlogPage: React.FC<Props> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div
                   style={{
-                    width: '40px',
-                    height: '40px',
+                    width: '38px',
+                    height: '38px',
                     borderRadius: '50%',
                     background: 'var(--primary)',
                     color: '#ffffff',
@@ -587,7 +681,7 @@ export const BlogPage: React.FC<Props> = ({
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontWeight: 700,
-                    fontSize: '14px',
+                    fontSize: '13px',
                   }}
                 >
                   KR
@@ -597,26 +691,27 @@ export const BlogPage: React.FC<Props> = ({
                     {currentBlog.author}
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                    Published • {new Date(currentBlog.publishedAt || currentBlog.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    Updated {new Date(currentBlog.updatedAt || currentBlog.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </div>
                 </div>
               </div>
 
               {/* Social Share Buttons */}
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                 <button
                   className="btn btn-secondary btn-sm"
                   onClick={handleShareCopy}
-                  style={{ fontSize: '12px', padding: '6px 12px' }}
+                  style={{ fontSize: '12px', padding: '6px 12px', display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '34px' }}
                 >
-                  {copiedLink ? '✓ Copied!' : 'Copy Link'}
+                  {copiedLink ? <Check size={13} color="#15803d" /> : <Copy size={13} />}
+                  <span>{copiedLink ? 'Copied' : 'Copy Link'}</span>
                 </button>
                 <a
                   href={`https://api.whatsapp.com/send?text=${encodeURIComponent(currentBlog.title + ' ' + window.location.href)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-secondary btn-sm"
-                  style={{ fontSize: '12px', padding: '6px 12px', textDecoration: 'none' }}
+                  style={{ fontSize: '12px', padding: '6px 12px', textDecoration: 'none', minHeight: '34px' }}
                 >
                   WhatsApp
                 </a>
@@ -625,28 +720,64 @@ export const BlogPage: React.FC<Props> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-secondary btn-sm"
-                  style={{ fontSize: '12px', padding: '6px 12px', textDecoration: 'none' }}
+                  style={{ fontSize: '12px', padding: '6px 12px', textDecoration: 'none', minHeight: '34px' }}
                 >
-                  X (Twitter)
+                  Share on X
                 </a>
               </div>
             </div>
           </header>
 
+          {/* Auto Table of Contents */}
+          {(() => {
+            const tocHeadings = currentBlog.content
+              .split('\n')
+              .filter((l) => l.trim().startsWith('## '))
+              .map((l) => l.trim().slice(3));
+            if (tocHeadings.length < 2) return null;
+            return (
+              <div
+                style={{
+                  background: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                  borderRadius: '12px',
+                  padding: '16px 20px',
+                  marginBottom: '24px',
+                }}
+              >
+                <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-subtle)', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <BookOpen size={13} color="var(--primary)" /> In this guide
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  {tocHeadings.map((h, i) => (
+                    <a
+                      key={i}
+                      href={`#sec-${h.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                      style={{ fontSize: '13.5px', color: 'var(--text-muted)', textDecoration: 'none', fontWeight: 500 }}
+                    >
+                      {i + 1}. {h.replace(/\*\*/g, '')}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Formatted Markdown Content */}
           <div
+            className="blog-article-body"
             style={{
               background: '#ffffff',
-              padding: '36px',
+              padding: 'clamp(18px, 4vw, 36px)',
               borderRadius: 'var(--radius-lg)',
-              border: '1px solid var(--border-light)',
+              border: '1px solid var(--border)',
               boxShadow: 'var(--shadow-sm)',
             }}
           >
             {renderMarkdown(currentBlog.content)}
 
             {/* Tags */}
-            <div style={{ marginTop: '36px', paddingTop: '20px', borderTop: '1px solid var(--border-light)', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <div style={{ marginTop: '32px', paddingTop: '20px', borderTop: '1px solid var(--border-light)', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               {currentBlog.tags.map((tag, tIdx) => (
                 <span key={tIdx} className="stat-pill stat-pill-neutral" style={{ fontSize: '12px' }}>
                   #{tag}
@@ -658,61 +789,65 @@ export const BlogPage: React.FC<Props> = ({
           {/* Inline Action Callout Banner */}
           <div
             style={{
-              marginTop: '48px',
-              background: 'linear-gradient(135deg, #00383b, #002224)',
+              marginTop: '40px',
+              background: '#18181b',
               color: '#ffffff',
-              padding: '36px',
+              padding: 'clamp(22px, 4vw, 34px)',
               borderRadius: 'var(--radius-lg)',
+              border: '1px solid #27272a',
               display: 'flex',
               flexDirection: 'column',
-              gap: '16px',
+              gap: '14px',
               boxShadow: 'var(--shadow-md)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div style={{ display: 'flex', color: '#f59e0b' }}>
+              <div style={{ display: 'flex', gap: '2px' }}>
                 {[...Array(5)].map((_, i) => (
-                  <StarIcon key={i} size={18} />
+                  <StarIcon key={i} size={16} color="#f59e0b" />
                 ))}
               </div>
-              <span style={{ fontSize: '13px', color: '#99f6e4', fontWeight: 600 }}>
-                Google Local 3-Pack Growth Engine
+              <span style={{ fontSize: '12.5px', color: '#fed7aa', fontWeight: 600 }}>
+                Trusted by 876+ Local Businesses
               </span>
             </div>
 
-            <h3 className="serif" style={{ fontSize: '26px', fontWeight: 700, margin: 0, color: '#ffffff' }}>
-              Ready to Turn In-Store Customers into Verified 5-Star Reviews?
+            <h3 className="serif" style={{ fontSize: 'clamp(21px, 3.5vw, 26px)', fontWeight: 700, margin: 0, color: '#ffffff' }}>
+              Turn counter traffic into verified 5-star Google reviews
             </h3>
 
-            <p style={{ fontSize: '14.5px', color: '#ccfbf1', lineHeight: 1.6, margin: 0 }}>
-              Deploy physical smart counter QR stands, automate server-side AI drafting, and shield your rating with KindlyRate. Get started with our introductory Testing Pack for just ₹79.
+            <p style={{ fontSize: '14.5px', color: '#cbd5e1', lineHeight: 1.6, margin: 0 }}>
+              Place KindlyRate smart NFC &amp; QR stands at your billing counter, guide real customers to write keyword-rich feedback, and protect your score with private feedback routing. Packs start at ₹79.
             </p>
 
-            <div style={{ display: 'flex', gap: '12px', marginTop: '8px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '12px', marginTop: '6px', flexWrap: 'wrap' }}>
               <button
                 className="btn btn-primary"
                 onClick={onStartOnboarding}
                 style={{
-                  background: 'var(--primary)',
-                  borderColor: 'var(--primary)',
-                  padding: '10px 24px',
-                  fontWeight: 600,
+                  padding: '11px 22px',
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
                 }}
               >
-                Claim Your ₹79 Testing Stand Now →
+                <span>Start ₹79 Trial</span>
+                <ArrowRight size={15} />
               </button>
-              <button
+              <a
+                href="/google-business-profile-checklist"
                 className="btn btn-secondary"
-                onClick={handleBackToHub}
                 style={{
-                  background: 'rgba(255,255,255,0.1)',
+                  background: 'rgba(255,255,255,0.08)',
                   color: '#ffffff',
                   borderColor: 'rgba(255,255,255,0.2)',
-                  padding: '10px 20px',
+                  padding: '11px 18px',
+                  textDecoration: 'none',
                 }}
               >
-                Explore More Playbooks
-              </button>
+                Free 20-Point GBP Checklist
+              </a>
             </div>
           </div>
 
@@ -767,25 +902,57 @@ export const BlogPage: React.FC<Props> = ({
         /* ================================================================ */
         /* VIEW B: DEDICATED BLOG HUB LISTING (/blog)                       */
         /* ================================================================ */
-        <main style={{ maxWidth: '1100px', margin: '0 auto', padding: '48px 20px 80px' }}>
+        <main style={{ maxWidth: '1100px', margin: '0 auto', padding: '36px 16px 72px' }}>
           {/* Hero Header */}
-          <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 40px' }}>
-            <span className="badge badge-primary">KindlyRate Research Lab &amp; Knowledge Base</span>
+          <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 32px' }}>
+            <span className="badge badge-primary">KindlyRate Guides &amp; Playbooks</span>
             <h1
               className="serif"
               style={{
-                fontSize: '40px',
-                fontWeight: 800,
+                fontSize: 'clamp(28px, 5vw, 40px)',
+                fontWeight: 700,
                 color: '#0f172a',
-                margin: '12px 0 16px',
+                margin: '12px 0 14px',
                 lineHeight: 1.2,
               }}
             >
-              Business Growth &amp; Google Maps Local SEO Guides
+              Google Maps SEO &amp; Review Growth Guides
             </h1>
-            <p style={{ fontSize: '16px', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
-              Actionable engineering breakdowns, behavioral studies, and step-by-step playbooks to optimize customer review velocity, prevent negative complaints, and rank #1 on Google Local 3-Pack.
+            <p style={{ fontSize: '15.5px', color: 'var(--text-muted)', lineHeight: 1.65, margin: 0 }}>
+              Practical guides for shop owners, clinics, restaurants, and salons on collecting customer reviews, ranking higher on Google Maps, and handling unfair feedback.
             </p>
+            <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <a
+                href="/google-business-profile-checklist"
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  background: '#ffffff',
+                  border: '1px solid var(--border)',
+                  color: 'var(--primary)',
+                  textDecoration: 'none',
+                }}
+              >
+                Free 20-Point GBP Checklist Tool
+              </a>
+              <a
+                href="/google-review-link-generator"
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  background: '#ffffff',
+                  border: '1px solid var(--border)',
+                  color: '#0f172a',
+                  textDecoration: 'none',
+                }}
+              >
+                Free Review Link &amp; QR Generator
+              </a>
+            </div>
           </div>
 
           {/* Search & Filter Controls */}
@@ -794,20 +961,21 @@ export const BlogPage: React.FC<Props> = ({
               display: 'flex',
               flexDirection: 'column',
               gap: '16px',
-              marginBottom: '36px',
+              marginBottom: '32px',
             }}
           >
             {/* Search Bar */}
             <div style={{ position: 'relative', maxWidth: '500px', margin: '0 auto', width: '100%' }}>
+              <Search size={16} color="#64748b" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
               <input
                 type="text"
-                placeholder="Search articles by keyword (e.g., NFC, 3-Pack, 1-Star Defense)..."
+                placeholder="Search guides (e.g., GBP checklist, review gating, NFC, salon)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
                   width: '100%',
-                  padding: '12px 18px',
-                  fontSize: '14px',
+                  padding: '12px 40px 12px 42px',
+                  fontSize: '15px',
                   borderRadius: 'var(--radius-full)',
                   border: '1.5px solid var(--border)',
                   outline: 'none',
@@ -816,7 +984,9 @@ export const BlogPage: React.FC<Props> = ({
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
                   style={{
                     position: 'absolute',
                     right: '14px',
@@ -826,10 +996,12 @@ export const BlogPage: React.FC<Props> = ({
                     border: 'none',
                     cursor: 'pointer',
                     color: 'var(--text-muted)',
-                    fontSize: '14px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    minHeight: 'auto',
                   }}
                 >
-                  ✕
+                  <X size={16} />
                 </button>
               )}
             </div>
